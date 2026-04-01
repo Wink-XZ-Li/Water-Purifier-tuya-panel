@@ -80,6 +80,12 @@ const flushType = {
   filter_flushing:"Reset Flushing"
 }
 
+const formatTemplate = (template: string, values: Record<string, string>) =>
+  Object.keys(values).reduce(
+    (result, key) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), values[key]),
+    template
+  );
+
 export function Home() {
   const dpSchema = useDpSchema();
   const {
@@ -180,91 +186,91 @@ export function Home() {
     if (fault !== 0) {
       if (pid === 'dknfai4pqtl1k2hf' || pid === 'kaaz0cxdgvroa6qp' || pid === 'wcssrdbcufckhbzk' || pid === 'z0xsaptrkwdyjy9i' || pid === 'rdrqs27qctf11vmn' || pid === 'bijpoxamfcgyokmh' || pid === 'oekfxto4k2yaglsd' || pid === 'lja0jbxm9hdhargs') { 
         if (binaryFault[0]==='1') {
-          title = "Error Code : E8"
-          content = "Faucet and water purifier communication failure. Please check the connection."
+          title = makeErrorCodeTitle('E8')
+          content = Strings.getLang('errorE8Desc')
         } else if (binaryFault[1]==='1') {
-          title = "Error Code : E15"
-          content = "System overrun protection activated after 2 hours of continuous operation."
+          title = makeErrorCodeTitle('E15')
+          content = Strings.getLang('errorE15Desc')
         }
       }
       else if (pid === 'ptrtzvzn3e7u8ijm') { 
-        const e16789_f14 = "System malfunction.Unplug the system and wait for one minute. Then reconnect the power and check if it can resume normal operation. If the system still displays the error code, please feel free to contact us."
-        const e2_f2 = "The system continuously heats water for a long time. Check the boiling point of your site. If the boiling point is less than 203 ℉, first you should adjust the boiling point, then power on the system again to restore it. If the error code persists, please contact us for further assistance."
-        const e3_e4_f3 = "Possible issues include no water output, abnormal water flow, or system malfunction. This is probably because there is no water feeding or the water tubing is bent. Please check the water feeding and the water tubing. Power on the system again to recover it. If the error code persists, please contact us for further assistance."
-        const f0 = "The temperature of the heating tank is abnormal. Power on the system again to recover it. If the error code persists, this is probably because the temperature sensor of the system is damaged. Please feel free to contact us."
+        const e16789_f14 = Strings.getLang('errorGeneralDesc')
+        const e2_f2 = Strings.getLang('errorHeatLongDesc')
+        const e3_e4_f3 = Strings.getLang('errorWaterFlowDesc')
+        const f0 = Strings.getLang('errorTankTempDesc')
         console.log(binaryFault)
         if (binaryFault[0]==='1') {
-          title = "Error Code : E1"
+          title = makeErrorCodeTitle('E1')
           content = e16789_f14
         } else if (binaryFault[1]==='1') {
-          title = "Error Code : E2"
+          title = makeErrorCodeTitle('E2')
           content = e2_f2
         } else if (binaryFault[2]==='1') {
-          title = "Error Code : E3"
+          title = makeErrorCodeTitle('E3')
           content = e3_e4_f3
         } else if (binaryFault[3]==='1') {
-          title = "Error Code : E4"
+          title = makeErrorCodeTitle('E4')
           content = e3_e4_f3
         } else if (binaryFault[4]==='1') {
-          title = "Error Code : E6"
+          title = makeErrorCodeTitle('E6')
           content = e16789_f14
         } else if (binaryFault[5]==='1') {
-          title = "Error Code : E7"
+          title = makeErrorCodeTitle('E7')
           content = e16789_f14
         } else if (binaryFault[6]==='1') {
-          title = "Error Code : E8"
+          title = makeErrorCodeTitle('E8')
           content = e16789_f14
         } else if (binaryFault[7]==='1') {
-          title = "Error Code : E9"
+          title = makeErrorCodeTitle('E9')
           content = e16789_f14
         } else if (binaryFault[8]==='1') {
-          title = "Error Code : F0"
+          title = makeErrorCodeTitle('F0')
           content = f0
         } else if (binaryFault[9]==='1') {
-          title = "Error Code : F1"
+          title = makeErrorCodeTitle('F1')
           content = e16789_f14
         } else if (binaryFault[10]==='1') {
-          title = "Error Code : F2"
+          title = makeErrorCodeTitle('F2')
           content = e2_f2
         } else if (binaryFault[11]==='1') {
-          title = "Error Code : F3"
+          title = makeErrorCodeTitle('F3')
           content = e3_e4_f3
         } else if (binaryFault[12]==='1') {
-          title = "Error Code : F4"
+          title = makeErrorCodeTitle('F4')
           content = e16789_f14
         }
         
       }
       else if (pid === 'yhk26gfskjuyafgh') { 
         if (binaryFault[0]==='1') {
-          title = "Error Code : E0"
+          title = makeErrorCodeTitle('E0')
           content = ""
         } else if (binaryFault[1]==='1') {
-          title = "Error Code : E1"
+          title = makeErrorCodeTitle('E1')
           content = ""
         } else if (binaryFault[2]==='1') {
-          title = "Error Code : E2"
+          title = makeErrorCodeTitle('E2')
           content = ""
         } else if (binaryFault[3]==='1') {
-          title = "Error Code : E3"
+          title = makeErrorCodeTitle('E3')
           content = ""
         } else if (binaryFault[4]==='1') {
-          title = "Error Code : E4"
+          title = makeErrorCodeTitle('E4')
           content = ""
         } else if (binaryFault[5]==='1') {
-          title = "Error Code : E5"
+          title = makeErrorCodeTitle('E5')
           content = ""
         } else if (binaryFault[6]==='1') {
-          title = "Error Code : E6"
+          title = makeErrorCodeTitle('E6')
           content = ""
         } else if (binaryFault[7]==='1') {
-          title = "Error Code : E7"
+          title = makeErrorCodeTitle('E7')
           content = ""
         } else if (binaryFault[8]==='1') {
-          title = "Error Code : E8"
+          title = makeErrorCodeTitle('E8')
           content = ""
         } else if (binaryFault[9]==='1') {
-          title = "Error Code : E9"
+          title = makeErrorCodeTitle('E9')
           content = ""
         }
       }
@@ -276,6 +282,41 @@ export function Home() {
   const popupPureWaterInfo = ActionSheet.createPopup();
   const popupFlushMode = ActionSheet.createPopup();
   const popupFilterInfo = ActionSheet.createPopup();
+  const makeErrorCodeTitle = (code: string) => `${Strings.getLang('errorCodePrefix')}${code}`;
+
+  const getFilterReminderMessage = () => {
+    const filterJoiner = ` ${Strings.getLang('andWord')} `;
+    const expiringFilters: string[] = [];
+    const expiredFilters: string[] = [];
+    if (pcfFiltertime === 0) {
+      expiredFilters.push('PCF');
+    } else if (pcfFiltertime <= 10) {
+      expiringFilters.push('PCF');
+    }
+    if (roFiltertime === 0) {
+      expiredFilters.push('RO');
+    } else if (roFiltertime <= 10) {
+      expiringFilters.push('RO');
+    }
+    const messages: string[] = [];
+    if (expiredFilters.length > 0) {
+      const key = expiredFilters.length > 1 ? 'filterExpiredPlural' : 'filterExpiredSingle';
+      messages.push(
+        formatTemplate(Strings.getLang(key), {
+          filters: expiredFilters.join(filterJoiner),
+        })
+      );
+    }
+    if (expiringFilters.length > 0) {
+      messages.push(
+        formatTemplate(Strings.getLang('filterRemainingHint'), {
+          filters: expiringFilters.join(filterJoiner),
+        })
+      );
+    }
+    messages.push(Strings.getLang('replaceNowForOptimalPerformance'));
+    return messages.join(' ');
+  };
   // 将number转换为时间字符串
   function formatTime(minutes) {
     const hours = Math.floor(minutes / 60);
@@ -301,7 +342,7 @@ export function Home() {
 
   function myOpenTimerPage() {
     const temp4 = {
-      dpName: 'Water Temperature',
+      dpName: Strings.getLang('hotWaterTemperature'),
       dpId: 105,
       rangeKeys: ['1', '2', '3', '4'],
       selected: ['1', '2', '3', '4'].findIndex(item=>item===heatLevel),
@@ -309,7 +350,7 @@ export function Home() {
     }
 
     const temp6 = {
-      dpName: 'Water Temperature',
+      dpName: Strings.getLang('hotWaterTemperature'),
       dpId: 105,
       rangeKeys: ['1', '2', '3', '4', '5', '6'],
       selected: ['1', '2', '3', '4', '5', '6'].findIndex(item=>item===heatLevel),
@@ -322,11 +363,11 @@ export function Home() {
         category: 'timer',
         data: [
           {
-            dpName: 'Heating',
+            dpName: Strings.getLang('heating'),
             dpId: 103,
             rangeKeys: [true, false],
             selected: heat?0:1,
-            rangeValues: ['On', 'Off']
+            rangeValues: [Strings.getLang('on'), Strings.getLang('off')]
           },
           temp4
         ]
@@ -337,11 +378,11 @@ export function Home() {
         category: 'timer',
         data: [
           {
-            dpName: 'Heating',
+            dpName: Strings.getLang('heating'),
             dpId: 103,
             rangeKeys: [true, false],
             selected: heat?0:1,
-            rangeValues: ['On', 'Off']
+            rangeValues: [Strings.getLang('on'), Strings.getLang('off')]
           },
           temp6
         ]
@@ -375,17 +416,17 @@ export function Home() {
             updatePopFilterDate()
             setTimeout(() => {
               popupFlushMode.open({
-                header: '🔔 Filter Alert',
+                header: `🔔 ${Strings.getLang('filterAlertHeader')}`,
                 headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
-                okText: 'Buy Now',
-                cancelText: 'OK',
+                okText: Strings.getLang('buyNow'),
+                cancelText: Strings.getLang('confirm'),
                 onOk() {
                   const roUrl = ro_config.fogatti;
                   const pcfUrl = pcf_config.fogatti;
                   if ((roFiltertime <= 10)&&(pcfFiltertime <= 10)) {
                     // 弹出选择按钮
                     showActionSheet({
-                      itemList: ['PCF Filter', 'RO Filter'],
+                      itemList: [Strings.getLang('pcfFilter'), Strings.getLang('roFilter')],
                       success(params) {
                         if (params.tapIndex===0) {
                           openURL({url: pcfUrl})
@@ -405,47 +446,7 @@ export function Home() {
                 },
                 content: (
                   <View style={{ padding: 16 , alignItems: 'flex-start', flexDirection: 'column', display: 'flex'}}>
-                    <Text className={styles.infoSectionTitle}>
-                    {(() => {
-                      // 获取需要提示的滤芯列表
-                      const expiringFilters = [];
-                      const expiredFilters = [];
-                      
-                      // 检查PCF状态
-                      if (pcfFiltertime === 0) {
-                        expiredFilters.push("PCF");
-                      } else if (pcfFiltertime <= 10) {
-                        expiringFilters.push("PCF");
-                      }
-                      
-                      // 检查RO状态
-                      if (roFiltertime === 0) {
-                        expiredFilters.push("RO");
-                      } else if (roFiltertime <= 10) {
-                        expiringFilters.push("RO");
-                      }
-
-                      // 构建提示语句
-                      let message = [];
-                      
-                      // 过期滤芯提示
-                      if (expiredFilters.length > 0) {
-                        message.push(
-                          `${expiredFilters.join(" and ")} filter${expiredFilters.length > 1 ? 's have' : ' has'} expired.`
-                        );
-                      }
-                      
-                      // 即将过期提示
-                      if (expiringFilters.length > 0) {
-                        message.push(
-                          `${expiringFilters.join(" and ")} filter life remaining(≤10%).`
-                        );
-                      }
-                      
-                      // 合并最终提示
-                      return message.join(" ") + " Replace now for optimal performance.";
-                      })()}
-                    </Text>
+                    <Text className={styles.infoSectionTitle}>{getFilterReminderMessage()}</Text>
                   </View>
                   )
               })
@@ -494,7 +495,7 @@ export function Home() {
               <path fill='rgb(153,162,178)' d="M4.91 1.39l-0.2 0.47c-0.3,-0.89 -1.14,-1.53 -2.13,-1.53 -1.2,0 -2.18,0.95 -2.25,2.13l0.26 0c0.06,-1.04 0.93,-1.87 1.98,-1.87 0.88,0 1.63,0.58 1.89,1.38l-0.48 -0.21 -0.1 0.24 0.88 0.39 0.39 -0.88 -0.24 -0.1m-2.34 3.18c-0.88,0 -1.63,-0.58 -1.89,-1.38l0.48 0.21 0.1 -0.24 -0.88 -0.39 -0.39 0.88 0.24 0.1 0.2 -0.47c0.3,0.89 1.14,1.53 2.13,1.53 1.2,0 2.18,-0.95 2.25,-2.13l-0.26 0c-0.06,1.04 -0.93,1.87 -1.98,1.87z"/>
             </Svg>
             </View>
-            <View className={styles.flushingText1}>Flushing</View>
+            <View className={styles.flushingText1}>{Strings.getLang('flushing')}</View>
           </>
           }
           {configuration.brand==='Electrolux' &&
@@ -536,27 +537,27 @@ export function Home() {
             <View className={`${styles.stateTitle} ${styles.stateIcom}`} 
             style={{}}
             >
-              <Text>Filtered</Text>
-              <Text>TDS Value</Text>
+              <Text>{Strings.getLang('filtered')}</Text>
+              <Text>{Strings.getLang('tdsValue')}</Text>
             </View>
             <View className={`${styles.stateTitle} ${styles.stateIcom}`} onClick={() => {
               popupPureWaterInfo.open({
-                header: 'Water Quality Classification',
+                header: Strings.getLang('waterQualityClassification'),
                 headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
                 okText: '',
-                cancelText: 'OK',
+                cancelText: Strings.getLang('confirm'),
                 content: (
                   <View style={{ padding: 16 , alignItems: 'center', flexDirection: 'column', display: 'flex'}}>
-                    <Text className={styles.infoBodyText}>{"TDS: Total Dissolved Solids\n\nGood: TDS Reduction ≥ 75%;\nPoor: TDS Reduction < 75%;\n "} </Text>
+                    <Text className={styles.infoBodyText}>{Strings.getLang('waterQualityDesc')}</Text>
                   </View>
                 ),
               })
             }}
-            >Water Quality</View>
+            >{Strings.getLang('waterQuality')}</View>
 
             {mainUiConfig.hotWaterTemp &&
             <View className={`${styles.stateTitle} ${styles.stateIcom}`}
-            >Hot Water Temperature</View>
+            >{Strings.getLang('hotWaterTemperature')}</View>
             }
           </View>
             {(pid==="kaaz0cxdgvroa6qp" || pid==="oekfxto4k2yaglsd") &&
@@ -672,7 +673,7 @@ export function Home() {
         {/* 杯量管理 */}
         {(mainUiConfig.flow) &&
         <View className={`${styles.stateAndControlSection} ${styles.baseSection} ${mainUiConfig.sectionBorder&&styles.sectionBorder}`}>
-          <View className={styles.sectionTitle} id='杯量'>Cup Volume Selection</View>
+          <View className={styles.sectionTitle} id='杯量'>{Strings.getLang('cupVolumeSelection')}</View>
           <View style={{width: '100%', height: '120rpx', display: 'flex', alignItems: 'center', justifyContent: 'center',}}>
             <View style={{
               width: '90%', 
@@ -695,7 +696,7 @@ export function Home() {
               // tabBarStyle={{left: '15rpx', right: '15rpx', marginTop: '10px', marginBottom: '10px'}}
               >
                 {cupSizes.map(({ text, value }) => (
-                  <Tabs.TabPanel tab={text} tabKey={value}/>
+                  <Tabs.TabPanel tab={value === 'unlimit' ? Strings.getLang('unlimited') : text} tabKey={value}/>
                 ))}
               </Tabs.SegmentedPicker>
             </View>
@@ -707,7 +708,7 @@ export function Home() {
         {/* 水温管理 */}
         {(mainUiConfig.heatingSwitch || mainUiConfig.heatingTemp4 || mainUiConfig.heatingTemp6 || mainUiConfig.heatingTimer) &&
         <View className={`${styles.stateAndControlSection} ${styles.baseSection} ${mainUiConfig.sectionBorder&&styles.sectionBorder}`}>
-          <View className={styles.sectionTitle} id='水温'>Water Temp. Management</View>
+          <View className={styles.sectionTitle} id='水温'>{Strings.getLang('waterTempManagement')}</View>
           {mainUiConfig.heatingSwitch &&
           <View className={styles.sectionItem} id='电源'>
             <View className={styles.sectionItemTitle}>
@@ -716,7 +717,7 @@ export function Home() {
                   <path fill='black' fill-rule='nonzero' d="M2.85 2.83c0.13,-0.17 0.23,-0.34 0.28,-0.52 0.03,-0.12 0.05,-0.24 0.05,-0.36 0,-0.07 -0.01,-0.14 -0.02,-0.21 -0.03,-0.19 -0.1,-0.38 -0.21,-0.54 -0.11,-0.16 -0.25,-0.3 -0.42,-0.41l-0.13 0.21c0.14,0.08 0.26,0.2 0.34,0.33 0.09,0.13 0.15,0.28 0.17,0.44 0.01,0.06 0.01,0.12 0.01,0.17 0,0.1 -0.01,0.2 -0.04,0.29 -0.04,0.15 -0.12,0.29 -0.23,0.43l-0.02 0.03c-0.13,0.17 -0.23,0.34 -0.28,0.52 -0.03,0.12 -0.05,0.24 -0.05,0.36 0,0.07 0.01,0.14 0.02,0.21 0.03,0.17 0.09,0.33 0.18,0.48 0.09,0.15 0.21,0.28 0.34,0.38 0.02,0.02 0.05,0.03 0.08,0.03 0.01,0 0.01,-0 0.02,-0 0.06,-0.01 0.1,-0.06 0.1,-0.12 0,-0.01 -0,-0.02 -0,-0.02 -0.01,-0.03 -0.02,-0.06 -0.05,-0.08 -0.11,-0.09 -0.21,-0.19 -0.28,-0.31 -0.07,-0.12 -0.12,-0.25 -0.14,-0.39 -0.01,-0.06 -0.01,-0.12 -0.01,-0.17 0,-0.1 0.01,-0.2 0.04,-0.29 0.04,-0.15 0.12,-0.29 0.23,-0.43l0.02 -0.03 0 -0 -0 0zm1.18 0.93c-0.01,-0.06 -0.01,-0.12 -0.01,-0.18 0,-0.1 0.01,-0.2 0.04,-0.29 0.04,-0.15 0.11,-0.29 0.21,-0.43l0.02 -0.03c0.12,-0.16 0.2,-0.33 0.25,-0.52 0.03,-0.12 0.04,-0.23 0.04,-0.35 0,-0.07 -0.01,-0.14 -0.02,-0.21 -0.03,-0.19 -0.09,-0.37 -0.19,-0.54 -0.1,-0.16 -0.23,-0.3 -0.38,-0.41l-0.14 0.2c0.13,0.09 0.23,0.2 0.31,0.33 0.08,0.13 0.13,0.29 0.16,0.44 0.01,0.06 0.01,0.12 0.01,0.18 0,0.1 -0.01,0.2 -0.04,0.29 -0.04,0.15 -0.11,0.29 -0.21,0.43l-0.02 0.03c-0.12,0.16 -0.2,0.33 -0.25,0.52 -0.03,0.12 -0.04,0.23 -0.04,0.35 0,0.07 0.01,0.14 0.02,0.21 0.02,0.17 0.08,0.33 0.16,0.48 0.08,0.14 0.18,0.27 0.31,0.38 0.02,0.02 0.05,0.03 0.08,0.03 0.07,0 0.12,-0.06 0.12,-0.12 0,-0.04 -0.02,-0.07 -0.05,-0.1 -0.1,-0.09 -0.19,-0.19 -0.25,-0.31 -0.06,-0.12 -0.11,-0.25 -0.13,-0.39l0 0zm-2.62 -0.93c0.12,-0.16 0.2,-0.33 0.25,-0.52 0.03,-0.12 0.04,-0.23 0.04,-0.35 0,-0.07 -0.01,-0.14 -0.02,-0.21 -0.03,-0.19 -0.09,-0.37 -0.19,-0.54 -0.1,-0.16 -0.23,-0.3 -0.38,-0.41l-0.14 0.2c0.13,0.09 0.23,0.2 0.31,0.33 0.08,0.14 0.13,0.29 0.16,0.44 0.01,0.06 0.01,0.12 0.01,0.18 0,0.1 -0.01,0.2 -0.04,0.29 -0.04,0.15 -0.11,0.29 -0.21,0.43l-0.02 0.03c-0.12,0.16 -0.2,0.33 -0.25,0.52 -0.03,0.12 -0.04,0.23 -0.04,0.35 0,0.07 0.01,0.14 0.02,0.21 0.02,0.17 0.08,0.33 0.16,0.48 0.08,0.14 0.18,0.27 0.31,0.38 0.02,0.02 0.05,0.03 0.08,0.03 0.07,0 0.12,-0.06 0.12,-0.12 0,-0.04 -0.02,-0.07 -0.05,-0.1 -0.1,-0.09 -0.19,-0.19 -0.25,-0.31 -0.06,-0.12 -0.11,-0.25 -0.13,-0.39 -0.01,-0.06 -0.01,-0.12 -0.01,-0.18 0,-0.1 0.01,-0.2 0.04,-0.29 0.04,-0.15 0.11,-0.29 0.21,-0.43l0.02 -0.03 0 -0 0 0zm0 0l0 0 0 0z"/>
                 </g>
               </Svg>
-              <View className={styles.sectionItemText}>Heating</View>
+              <View className={styles.sectionItemText}>{Strings.getLang('heating')}</View>
             </View>
             <Switch 
               color={mainUiConfig.themeColor}
@@ -781,7 +782,7 @@ export function Home() {
                   <path fill='black' fill-rule='nonzero' d="M4.81 2.87c-0.07,1.09 -0.98,1.94 -2.07,1.94 -1.15,0 -2.07,-0.93 -2.07,-2.07 0,-1.09 0.85,-2 1.94,-2.07l0 -0.27c-1.24,0.07 -2.21,1.1 -2.21,2.34 0,1.3 1.05,2.35 2.35,2.35 1.24,0 2.27,-0.97 2.34,-2.21l-0.27 0z"/>
                 </g>
               </Svg>
-              <View className={styles.sectionItemText}>Time Setting</View>
+              <View className={styles.sectionItemText}>{Strings.getLang('timeSetting')}</View>
             </View>
             <Arrow/>
           </View>}
@@ -797,7 +798,7 @@ export function Home() {
                     <path fill='black' fill-rule='nonzero' d="M5.09 2.74c0,-1.29 -1.05,-2.35 -2.35,-2.35 -1.3,0 -2.35,1.05 -2.35,2.35 0,1.3 1.05,2.35 2.35,2.35 1.3,0 2.35,-1.05 2.35,-2.35l0 0zm-0.27 -0c0,1.14 -0.93,2.08 -2.08,2.08 -1.14,0 -2.08,-0.93 -2.08,-2.08 0,-1.14 0.93,-2.08 2.08,-2.08 1.14,0 2.08,0.93 2.08,2.08l0 0zm-2.98 0.37l0 -0.39 0.91 0.91 0.91 -0.91 0 0.39 -0.91 0.91 -0.91 -0.91 0 0zm0 -1.12l0 -0.39 0.91 0.91 0.91 -0.91 0 0.39 -0.91 0.91 -0.91 -0.91z"/>
                   </g>
                 </Svg>
-                <View className={styles.sectionItemText}>Power Saving</View>
+                <View className={styles.sectionItemText}>{Strings.getLang('powerSaving')}</View>
               </View>
               <Switch 
                 color={mainUiConfig.themeColor}
@@ -814,55 +815,55 @@ export function Home() {
         }
         
         {/* 冲洗模式 */}
-        {(mainUiConfig.cleanFilter || mainUiConfig.recycledFlushing || (mainUiConfig.scheduledFlushing && flushTimerType==='24')) &&
+        {(mainUiConfig.cleanFilter || mainUiConfig.recycledFlushing || mainUiConfig.scheduledFlushing || (mainUiConfig.scheduledFlushing && flushTimerType==='24')) &&
         <View className={`${styles.stateAndControlSection} ${styles.baseSection} ${mainUiConfig.sectionBorder&&styles.sectionBorder}`}>
           <View className={styles.sectionTitle} id='冲洗'
           style={{flexDirection: 'row', alignItems: 'center'}}
            onClick={() => {
             // if (mainUiConfig.scheduledFlushing) {
               popupFlushMode.open({
-                header: 'Flush Mode',
+                header: Strings.getLang('flushMode'),
                 headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
                 okText: '',
-                cancelText: 'OK',
+                cancelText: Strings.getLang('confirm'),
                 content: (
                   <View style={{ padding: 16 , alignItems: 'flex-start', flexDirection: 'column', display: 'flex'}}>
                     <View className={styles.infoSection}>
                       {/* <Text className={styles.infoSectionTitle}>Smart Flush:\n</Text> */}
                       <Text className={styles.infoBodyText}>
-                      The reverse osmosis membrane features a filtration capacity as fine as 0.0001 microns, effectively removing contaminants.\nThe flush mode helps expel accumulated contaminants from the membrane, ensuring a longer filter lifespan and delivering purer water.
+                      {Strings.getLang('flushModeDesc')}
                       </Text>
                     </View>
 
                     {mainUiConfig.supportScheduledFlushing7_5&&//定时冲洗描述
                     <>
                     <View className={styles.infoSection}>
-                      <Text className={styles.infoSectionTitle}>Fresh Mode:\n</Text>
+                      <Text className={styles.infoSectionTitle}>{Strings.getLang('freshMode')}:\n</Text>
                       <Text className={styles.infoBodyText}>
-                      Increases rinsing frequency for fresher and purer water, but may shorten filter lifespan. Recommended for frequent-use scenarios.
+                      {Strings.getLang('freshModeDesc')}
                       </Text>
                     </View>
 
                     <View className={styles.infoSection}>
-                      <Text className={styles.infoSectionTitle}>Eco Mode:\n</Text>
+                      <Text className={styles.infoSectionTitle}>{Strings.getLang('ecoMode')}:\n</Text>
                       <Text className={styles.infoBodyText}>
-                      Reduces rinsing frequency to extend filter lifespan, but may result in slightly higher TDS or less fresh water. Recommended for low-use scenarios.
+                      {Strings.getLang('ecoModeDesc')}
                       </Text>
                     </View>
 
                     <View className={styles.infoSection}>
-                      <Text className={styles.infoSectionTitle}>Tip:\n</Text>
+                      <Text className={styles.infoSectionTitle}>{Strings.getLang('tip')}:\n</Text>
                       <Text className={styles.infoBodyText}>
-                      Choose the rinsing frequency that best suits your drinking habits — balancing between fresher, purer water and longer filter lifespan.
+                      {Strings.getLang('tipDesc')}
                       </Text>
                     </View>
                     </>}
 
                     {mainUiConfig.recycledFlushing&&//回流冲洗描述
                     <View className={styles.infoSection}>
-                      <Text className={styles.infoSectionTitle}>Recycle Flushing:\n</Text>
+                      <Text className={styles.infoSectionTitle}>{Strings.getLang('recycleFlushing')}:\n</Text>
                       <Text className={styles.infoBodyText}>
-                      The recycled flushing function ensures that each cup of water is fresh and healthy. The system will automatically recycle fresh water and start lushing after it has dispensed water.
+                      {Strings.getLang('recycleFlushingDesc')}
                       </Text>
                     </View>}
                   </View>
@@ -870,7 +871,7 @@ export function Home() {
               })
             // }
            }}
-          >Flush Mode
+          >{Strings.getLang('flushMode')}
           {/* {mainUiConfig.scheduledFlushing&& */}
             <Svg style={{marginLeft: '5px'}} width='30' height='30' viewBox="0 0 1024 1024">
               <path fill='black' fill-rule='nonzero' d="M512 0C229.23 0 0 229.23 0 512s229.23 512 512 512 512-229.23 512-512S794.77 0 512 0zM512 928c-229.75 0-416-186.25-416-416S282.25 96 512 96s416 186.25 416 416S741.75 928 512 928z" p-id="2360"></path>
@@ -887,7 +888,7 @@ export function Home() {
                   <path fill='black' fill-rule='nonzero' d="M2.57 0.53l-0.64 1.74 -1.74 0.64 1.74 0.64 0.64 1.74 0.64 -1.74 1.74 -0.64 -1.74 -0.64 -0.64 -1.74 -0 0 0 0zm0.54 2.76c-0.08,0.03 -0.14,0.09 -0.16,0.16l-0.38 1.03 -0.38 -1.03c-0.03,-0.08 -0.09,-0.14 -0.16,-0.16l-1.03 -0.38 1.03 -0.38c0.08,-0.03 0.14,-0.09 0.16,-0.16l0.38 -1.03 0.38 1.03c0.03,0.08 0.09,0.14 0.16,0.16l1.03 0.38 -1.03 0.38 -0 0zm1.2 -1.15l0.26 -0.71 0.71 -0.26 -0.71 -0.26 -0.26 -0.71 -0.26 0.71 -0.71 0.26 0.71 0.26 0.26 0.71z"/>
                 </g>
               </Svg>
-              <View className={styles.sectionItemText}>Clean Filter</View>
+              <View className={styles.sectionItemText}>{Strings.getLang('cleanFilter')}</View>
             </View>
             {/* 区分滤芯冲洗类型 */}
             {washStateType==='string' &&  
@@ -906,7 +907,7 @@ export function Home() {
                 <View className={styles.arrowText}>
                   <View className={styles.flushingText2}
                   style={{color: mainUiConfig.themeColor}}
-                  >Flushing</View>
+                  >{Strings.getLang('flushing')}</View>
                 </View>
               }
             </>}
@@ -926,7 +927,7 @@ export function Home() {
                   <path fill='black' fill-rule='nonzero' d="M5.18 1.5l-0.21 0.49c-0.31,-0.93 -1.19,-1.6 -2.22,-1.6 -1.25,0 -2.28,0.99 -2.34,2.22l0.27 0c0.07,-1.09 0.97,-1.95 2.07,-1.95 0.92,0 1.7,0.6 1.97,1.44l-0.5 -0.22 -0.11 0.25 0.92 0.4 0.4 -0.92 -0.25 -0.11 -0 -0zm-2.44 3.31c-0.92,0 -1.7,-0.6 -1.97,-1.44l0.5 0.22 0.11 -0.25 -0.92 -0.4 -0.4 0.92 0.25 0.11 0.21 -0.49c0.31,0.93 1.19,1.6 2.22,1.6 1.25,0 2.28,-0.99 2.34,-2.22l-0.27 0c-0.07,1.09 -0.97,1.95 -2.07,1.95z"/>
                 </g>
               </Svg>
-              <View className={styles.sectionItemText}>Recycle Flushing</View>
+              <View className={styles.sectionItemText}>{Strings.getLang('recycleFlushing')}</View>
             </View>
             <Switch 
               color={mainUiConfig.themeColor}
@@ -949,8 +950,8 @@ export function Home() {
                 actions['flush_timer_24'].set(time)
               }}
               value={formatTime(flushTimer24)}
-              confirmText='Confirm'
-              cancelText='Cancel'
+              confirmText={Strings.getLang('pickerConfirm')}
+              cancelText={Strings.getLang('cancel')}
             >
               <View className={styles.sectionItem} id='定时冲洗24'>
                 <View className={styles.sectionItemTitle}>
@@ -959,7 +960,7 @@ export function Home() {
                       <path fill='black' fill-rule='nonzero' d="M2.04 2.89l-0.74 0.27 0.74 0.27 0.27 0.74 0.27 -0.74 0.74 -0.27 -0.74 -0.27 -0.27 -0.74 -0.27 0.74 0 0zm1.34 -0.15l0.17 -0.47 0.47 -0.17 -0.47 -0.17 -0.17 -0.47 -0.17 0.47 -0.47 0.17 0.47 0.17 0.17 0.47 0 0zm1.02 -1.16l0.29 -0.17c-0.17,-0.25 -0.38,-0.46 -0.63,-0.63l-0.17 0.29c0.2,0.14 0.37,0.31 0.51,0.51l-0 -0 -0 0zm0.35 0.98l0.34 0c-0.02,-0.3 -0.1,-0.59 -0.23,-0.86l-0.29 0.17c0.1,0.21 0.17,0.45 0.19,0.69l0 0zm-2.01 2.18c-1.11,0 -2.02,-0.91 -2.02,-2.02 0,-1.11 0.81,-1.92 1.85,-2.01l0 -0.34c-1.22,0.09 -2.18,1.1 -2.18,2.34 0,1.24 1.06,2.35 2.35,2.35 1.3,0 2.26,-0.97 2.34,-2.18l-0.34 0c-0.09,1.03 -0.95,1.85 -2.01,1.85l0 0 0 0zm1.02 -4.13c-0.27,-0.13 -0.56,-0.21 -0.86,-0.23l0 0.34c0.24,0.02 0.48,0.09 0.69,0.19l0.17 -0.29 0 0zm0 0l0 0 0 0z"/>
                     </g>
                   </Svg>
-                  <View className={styles.sectionItemText}>Scheduled Flushing/24h</View>
+                  <View className={styles.sectionItemText}>{Strings.getLang('scheduledFlushing24h')}</View>
                 </View>
                 <View className={styles.arrowText}>
                   <View className={styles.sectionItemText}>{formatTime(flushTimer24)}</View>
@@ -976,7 +977,7 @@ export function Home() {
                   <path fill='black' fill-rule='nonzero' d="M2.04 2.89l-0.74 0.27 0.74 0.27 0.27 0.74 0.27 -0.74 0.74 -0.27 -0.74 -0.27 -0.27 -0.74 -0.27 0.74 0 0zm1.34 -0.15l0.17 -0.47 0.47 -0.17 -0.47 -0.17 -0.17 -0.47 -0.17 0.47 -0.47 0.17 0.47 0.17 0.17 0.47 0 0zm1.02 -1.16l0.29 -0.17c-0.17,-0.25 -0.38,-0.46 -0.63,-0.63l-0.17 0.29c0.2,0.14 0.37,0.31 0.51,0.51l-0 -0 -0 0zm0.35 0.98l0.34 0c-0.02,-0.3 -0.1,-0.59 -0.23,-0.86l-0.29 0.17c0.1,0.21 0.17,0.45 0.19,0.69l0 0zm-2.01 2.18c-1.11,0 -2.02,-0.91 -2.02,-2.02 0,-1.11 0.81,-1.92 1.85,-2.01l0 -0.34c-1.22,0.09 -2.18,1.1 -2.18,2.34 0,1.24 1.06,2.35 2.35,2.35 1.3,0 2.26,-0.97 2.34,-2.18l-0.34 0c-0.09,1.03 -0.95,1.85 -2.01,1.85l0 0 0 0zm1.02 -4.13c-0.27,-0.13 -0.56,-0.21 -0.86,-0.23l0 0.34c0.24,0.02 0.48,0.09 0.69,0.19l0.17 -0.29 0 0zm0 0l0 0 0 0z"/>
                 </g>
               </Svg>
-              <View className={styles.sectionItemText}>Scheduled Flushing/7.5h</View>
+              <View className={styles.sectionItemText}>{Strings.getLang('scheduledFlushing75h')}</View>
             </View>
             <Switch 
               color={mainUiConfig.themeColor}
@@ -999,8 +1000,8 @@ export function Home() {
                 actions['flush_timer'].set(time)
               }}
               value={formatTime(flushTimer)}
-              confirmText='Confirm'
-              cancelText='Cancel'
+              confirmText={Strings.getLang('pickerConfirm')}
+              cancelText={Strings.getLang('cancel')}
             >
               <View className={styles.sectionItem} id='定时冲洗'>
                 <View className={styles.sectionItemTitle}>
@@ -1009,7 +1010,7 @@ export function Home() {
                       <path fill='black' fill-rule='nonzero' d="M2.04 2.89l-0.74 0.27 0.74 0.27 0.27 0.74 0.27 -0.74 0.74 -0.27 -0.74 -0.27 -0.27 -0.74 -0.27 0.74 0 0zm1.34 -0.15l0.17 -0.47 0.47 -0.17 -0.47 -0.17 -0.17 -0.47 -0.17 0.47 -0.47 0.17 0.47 0.17 0.17 0.47 0 0zm1.02 -1.16l0.29 -0.17c-0.17,-0.25 -0.38,-0.46 -0.63,-0.63l-0.17 0.29c0.2,0.14 0.37,0.31 0.51,0.51l-0 -0 -0 0zm0.35 0.98l0.34 0c-0.02,-0.3 -0.1,-0.59 -0.23,-0.86l-0.29 0.17c0.1,0.21 0.17,0.45 0.19,0.69l0 0zm-2.01 2.18c-1.11,0 -2.02,-0.91 -2.02,-2.02 0,-1.11 0.81,-1.92 1.85,-2.01l0 -0.34c-1.22,0.09 -2.18,1.1 -2.18,2.34 0,1.24 1.06,2.35 2.35,2.35 1.3,0 2.26,-0.97 2.34,-2.18l-0.34 0c-0.09,1.03 -0.95,1.85 -2.01,1.85l0 0 0 0zm1.02 -4.13c-0.27,-0.13 -0.56,-0.21 -0.86,-0.23l0 0.34c0.24,0.02 0.48,0.09 0.69,0.19l0.17 -0.29 0 0zm0 0l0 0 0 0z"/>
                     </g>
                   </Svg>
-                  <View className={styles.sectionItemText}>Scheduled Flushing/24h</View>
+                  <View className={styles.sectionItemText}>{Strings.getLang('scheduledFlushing24h')}</View>
                 </View>
                 <View className={styles.arrowText}>
                   <View className={styles.sectionItemText}>{formatTime(flushTimer)}</View>
@@ -1032,7 +1033,7 @@ export function Home() {
         >
           <View className={styles.sectionTitle} id='报告'
           style={{paddingBottom: '30rpx'}}
-          >Using Report</View>
+          >{Strings.getLang('consumptionReport')}</View>
           <Svg style={{marginRight: '6px',  width: '49px', height:'19px'}} viewBox="0 0 5.17 9.44">
             <path fill='black' fill-rule='nonzero' d="M5.04 4.44l-4.56 -4.44 -0.47 0.48 4.37 4.24 -4.37 4.24 0.47 0.49 4.57 -4.45c0.02,-0.02 0.05,-0.05 0.06,-0.07 0.11,-0.18 0.07,-0.34 -0.07,-0.49z"/>
           </Svg>

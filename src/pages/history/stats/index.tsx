@@ -141,10 +141,10 @@ export function Stats() {
             show2sLoading();
           }}
         >
-          <Tabs.TabPanel tabKey="day" tab={'Day'} />
-          <Tabs.TabPanel tabKey="week" tab={'Week'} />
-          <Tabs.TabPanel tabKey="month" tab={'Month'} />
-          <Tabs.TabPanel tabKey="year" tab={'Year'} />
+          <Tabs.TabPanel tabKey="day" tab={Strings.getLang('day')} />
+          <Tabs.TabPanel tabKey="week" tab={Strings.getLang('week')} />
+          <Tabs.TabPanel tabKey="month" tab={Strings.getLang('month')} />
+          <Tabs.TabPanel tabKey="year" tab={Strings.getLang('year')} />
         </Tabs.SegmentedPicker>
         <View className={styles['date-selector-content']}>
           <View
@@ -281,9 +281,9 @@ export function Stats() {
                   <path fill={mainUiConfig.themeColor} d='m11,26.7c-4.24,0-7.67-3.47-7.67-7.75s3.99-2.11,7.67,0c3.7,2.12,7.67-4.28,7.67,0s-3.44,7.75-7.67,7.75'></path>
                 </Svg>
                 <Text style={{paddingLeft: '4px'}}>
-                  <Text style={{fontSize: '20px', paddingLeft: 8}}>You've used </Text>
+                  <Text style={{fontSize: '20px', paddingLeft: 8}}>{Strings.getLang('usedWaterPrefix')} </Text>
                   <Text style={{color: mainUiConfig.themeColor, fontSize: '25px', paddingLeft:10, paddingRight:10, fontWeight: 'bold'}}>{waterTotal}</Text>
-                  <Text style={{fontSize: '20px'}}>Gallons</Text>
+                  <Text style={{fontSize: '20px'}}>{Strings.getLang('gallons')}</Text>
                 </Text>
               </View>
               )

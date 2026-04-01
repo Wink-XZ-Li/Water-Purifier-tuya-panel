@@ -30,7 +30,7 @@ export const usePrompt = (themeColor?: string) => {
     closable: false,
     maskClosable: false,
     themeColor,
-    footer: [{ text: '确认', onPress: handleAfterClose }],
+    footer: [{ text: Strings.getLang('confirm'), onPress: handleAfterClose }],
     transitionName: 'zoom',
     maskTransitionName: 'fade',
     afterClose: handleAfterClose,

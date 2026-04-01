@@ -11,7 +11,7 @@ export default function History() {
     const pid = devInfo['productId'];
     const mainUiConfig = productConfig[pid].mainUiConfig
     
-    setNavigationBarTitle({title: "Consumption Report"})
+    setNavigationBarTitle({title: Strings.getLang('consumptionReport')})
     return (
         <View className={styles.chart} style={{fontFamily: mainUiConfig.font}}>
             <Stats/>
