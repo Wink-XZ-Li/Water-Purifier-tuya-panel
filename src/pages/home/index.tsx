@@ -815,7 +815,7 @@ export function Home() {
         }
         
         {/* 冲洗模式 */}
-        {(mainUiConfig.cleanFilter || mainUiConfig.recycledFlushing || mainUiConfig.scheduledFlushing || (mainUiConfig.scheduledFlushing && flushTimerType==='24')) &&
+        {(mainUiConfig.cleanFilter || mainUiConfig.recycledFlushing || mainUiConfig.scheduledFlushing) &&
         <View className={`${styles.stateAndControlSection} ${styles.baseSection} ${mainUiConfig.sectionBorder&&styles.sectionBorder}`}>
           <View className={styles.sectionTitle} id='冲洗'
           style={{flexDirection: 'row', alignItems: 'center'}}
@@ -986,6 +986,19 @@ export function Home() {
                 actions['flush_timer_7_5'].set(e.detail.value)
               }
             />
+          </View>
+            }
+            {flushTimerType==='off'&&
+            <View className={styles.sectionItem} id='定时冲洗关闭'>
+            <View className={styles.sectionItemTitle}>
+              <Svg className={styles.sectionTitleLogo}  width='40' height='40' viewBox="0 0 5.48 5.48">
+                <g>
+                  <path fill='black' fill-rule='nonzero' d="M2.04 2.89l-0.74 0.27 0.74 0.27 0.27 0.74 0.27 -0.74 0.74 -0.27 -0.74 -0.27 -0.27 -0.74 -0.27 0.74 0 0zm1.34 -0.15l0.17 -0.47 0.47 -0.17 -0.47 -0.17 -0.17 -0.47 -0.17 0.47 -0.47 0.17 0.47 0.17 0.17 0.47 0 0zm1.02 -1.16l0.29 -0.17c-0.17,-0.25 -0.38,-0.46 -0.63,-0.63l-0.17 0.29c0.2,0.14 0.37,0.31 0.51,0.51l-0 -0 -0 0zm0.35 0.98l0.34 0c-0.02,-0.3 -0.1,-0.59 -0.23,-0.86l-0.29 0.17c0.1,0.21 0.17,0.45 0.19,0.69l0 0zm-2.01 2.18c-1.11,0 -2.02,-0.91 -2.02,-2.02 0,-1.11 0.81,-1.92 1.85,-2.01l0 -0.34c-1.22,0.09 -2.18,1.1 -2.18,2.34 0,1.24 1.06,2.35 2.35,2.35 1.3,0 2.26,-0.97 2.34,-2.18l-0.34 0c-0.09,1.03 -0.95,1.85 -2.01,1.85l0 0 0 0zm1.02 -4.13c-0.27,-0.13 -0.56,-0.21 -0.86,-0.23l0 0.34c0.24,0.02 0.48,0.09 0.69,0.19l0.17 -0.29 0 0zm0 0l0 0 0 0z"/>
+                </g>
+              </Svg>
+              <View className={styles.sectionItemText}>{Strings.getLang('scheduledFlushingOff')}</View>
+            </View>
+            <View>{Strings.getLang('off')}</View>
           </View>
             }
             </>
