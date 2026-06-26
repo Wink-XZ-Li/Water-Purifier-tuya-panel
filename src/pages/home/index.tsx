@@ -498,13 +498,14 @@ export function Home() {
             <View className={styles.flushingText1}>{Strings.getLang('flushing')}</View>
           </>
           }
-          {configuration.brand==='Electrolux' &&
+          { /*configuration.brand==='Electrolux' &&
             <Image 
             className={styles.brandLogo}
             mode='aspectFit'
             src={require('src/images/ElectroluxLogo.png')}
             />
-          }
+          */
+            }
           <Image src={image}
             mode='aspectFit'
             style={{
