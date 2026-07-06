@@ -980,13 +980,6 @@ export function Home() {
               </Svg>
               <View className={styles.sectionItemText}>{Strings.getLang('scheduledFlushing75h')}</View>
             </View>
-            <Switch 
-              color={mainUiConfig.themeColor}
-              checked={flushTimer7_5}
-              onChange={ e =>
-                actions['flush_timer_7_5'].set(e.detail.value)
-              }
-            />
           </View>
             }
             {flushTimerType==='off'&&
