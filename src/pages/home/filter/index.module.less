@@ -125,20 +125,74 @@
     color: '#666'
   }
 
+.resetIconSpin {
+    animation: filterResetSpin 1s linear infinite;
+}
+
+.resetLabel {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.resetLabelItem {
+    transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.resetLabelAlt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.labelIn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.labelOut {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
 .loadingSlot {
-    width: 40px;
-    height: 40px;
-    margin-right: 14px;
-    margin-left: 5px;
+    position: relative;
+    width: 49px;
+    height: 19px;
+    margin-left: -10px;
+    margin-right: -40px;
+    flex-shrink: 0;
+}
+
+.slotLayer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 49px;
+    height: 19px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+.slotIn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.slotOut {
+    opacity: 0;
+    transform: scale(0.72);
 }
 
 .loadingIcon {
-    width: 22px;
-    height: 22px;
-    border: 3px solid #e6e6e6;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #e6e6e6;
     border-top-color: #8a8a8a;
     border-radius: 50%;
     box-sizing: border-box;

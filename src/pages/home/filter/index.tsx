@@ -187,20 +187,22 @@ export function FilterManage(props) {
             justifyContent: 'center',
           }}
         >
+          {/* Ray 的 Svg 按属性名原样输出，这里必须用 SVG 原生写法 */}
+          {/* eslint-disable react/no-unknown-property */}
           <Svg width="100%" height="100%" viewBox="0 0 160 160">
             <defs>
               <linearGradient id="color" x1="100%" y1="100%" x2="0%" y2="0%">
                 <stop
                   offset={`${(95 - filterTime).toString()}%`}
-                  stopColor="#ffffff"
-                  stopOpacity="1"
+                  stop-color="#ffffff"
+                  stop-opacity="1"
                 />
                 <stop
                   offset={`${(100 - filterTime).toString()}%`}
-                  stopColor="rgb(181,224,236)"
-                  stopOpacity="1"
+                  stop-color="rgb(181,224,236)"
+                  stop-opacity="1"
                 />
-                <stop offset="100%" stopColor="rgb(70,166,215)" stopOpacity="1" />
+                <stop offset="100%" stop-color="rgb(70,166,215)" stop-opacity="1" />
               </linearGradient>
             </defs>
             <circle
@@ -208,12 +210,13 @@ export function FilterManage(props) {
               cy="80"
               r="50"
               stroke="url(#color)"
-              strokeWidth="27"
+              stroke-width="27"
               fill="none"
-              strokeLinecap="round"
+              stroke-linecap="round"
               transform="rotate(225, 80, 80)"
             />
           </Svg>
+          {/* eslint-enable react/no-unknown-property */}
         </View>
         <View className={styles.times}>
           <View className={styles.tempUnit} style={{ opacity: '0' }}>
@@ -253,25 +256,54 @@ export function FilterManage(props) {
             }}
           >
             <View className={styles.arrowText}>
-              {isResetting ? (
-                <View className={styles.loadingSlot}>
-                  <View className={styles.loadingIcon} />
-                </View>
-              ) : (
-                <Svg className={styles.sectionTitleLogo} width="40" height="40" viewBox="0 0 24 24">
-                  <path
-                    d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
-                    fill="#333333"
-                  />
-                </Svg>
-              )}
+              <Svg
+                className={`${styles.sectionTitleLogo} ${isResetting ? styles.resetIconSpin : ''}`}
+                width="40"
+                height="40"
+                viewBox="3 3 18 18"
+              >
+                <path
+                  d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
+                  fill="#333333"
+                />
+              </Svg>
               <View className={styles.sectionItemText}>
-                {isResetting
-                  ? Strings.getLang('filterResetting')
-                  : formatTemplate(Strings.getLang('remoteResetFilter'), { filter: filter.name })}
+                <View className={styles.resetLabel}>
+                  <View
+                    className={`${styles.resetLabelItem} ${
+                      isResetting ? styles.labelOut : styles.labelIn
+                    }`}
+                  >
+                    {formatTemplate(Strings.getLang('remoteResetFilter'), { filter: filter.name })}
+                  </View>
+                  <View
+                    className={`${styles.resetLabelItem} ${styles.resetLabelAlt} ${
+                      isResetting ? styles.labelIn : styles.labelOut
+                    }`}
+                  >
+                    {Strings.getLang('filterResetting')}
+                  </View>
+                </View>
               </View>
             </View>
-            {!isResetting && <Arrow />}
+            <View className={styles.loadingSlot}>
+              <View
+                className={`${styles.slotLayer} ${isResetting ? styles.slotOut : styles.slotIn}`}
+              >
+                <Svg width="49px" height="19px" viewBox="0 0 5.17 9.44">
+                  <path
+                    fill="black"
+                    fillRule="nonzero"
+                    d="M5.04 4.44l-4.56 -4.44 -0.47 0.48 4.37 4.24 -4.37 4.24 0.47 0.49 4.57 -4.45c0.02,-0.02 0.05,-0.05 0.06,-0.07 0.11,-0.18 0.07,-0.34 -0.07,-0.49z"
+                  />
+                </Svg>
+              </View>
+              <View
+                className={`${styles.slotLayer} ${isResetting ? styles.slotIn : styles.slotOut}`}
+              >
+                <View className={styles.loadingIcon} />
+              </View>
+            </View>
           </Button>
         )}
 
