@@ -11,7 +11,8 @@ export default {
     flush: 'Flush Now',
     flushing: 'Flushing',
     waterQualityClassification: 'Water Quality Classification',
-    waterQualityDesc: 'TDS: Total Dissolved Solids\n\nGood: TDS Reduction ≥ 75%;\nPoor: TDS Reduction < 75%;\n',
+    waterQualityDesc:
+      'TDS: Total Dissolved Solids\n\nGood: TDS Reduction ≥ 75%;\nPoor: TDS Reduction < 75%;\n',
     filtered: 'Filtered',
     tdsValue: 'TDS Value',
     waterQuality: 'Water Quality',
@@ -50,9 +51,17 @@ export default {
     usedWaterPrefix: "You've used",
     gallons: 'Gallons',
     filterPurchase: 'Filter Purchase',
+    remoteResetFilter: 'Remote Reset {filter} Filter',
+    filterResetting: 'Resetting',
+    remoteResetTitle: 'Confirm Filter Reset',
+    remoteResetDesc:
+      'This resets the {filter} filter lifetime. Continue only after the filter has been replaced.',
+    confirmReset: 'Confirm Reset',
+    confirmResetCountdown: 'Confirm Reset ({seconds}s)',
     resetGuide: 'Reset Guide',
     howToResetFilterLifetime: 'How to reset filter lifetime',
-    resetGuideTemplate: 'Press and hold the {filter} button for {seconds} seconds to reset the filter lifetime.',
+    resetGuideTemplate:
+      'Press and hold the {filter} button for {seconds} seconds to reset the filter lifetime.',
     filterLifeEnded: 'Filter life ended. Replace soon.',
     daysUsed: 'Days Used',
     filterTitleSuffix: 'Filter',
@@ -89,7 +98,8 @@ export default {
     flush: 'Промывка',
     flushing: 'Промывка...',
     waterQualityClassification: 'Классификация качества воды',
-    waterQualityDesc: 'TDS: общее количество растворенных твердых веществ\n\nХорошее: снижение TDS ≥ 75%;\nПлохое: снижение TDS < 75%;\n',
+    waterQualityDesc:
+      'TDS: общее количество растворенных твердых веществ\n\nХорошее: снижение TDS ≥ 75%;\nПлохое: снижение TDS < 75%;\n',
     filtered: 'Очищенная',
     tdsValue: 'Значение TDS',
     waterQuality: 'Качество воды',
@@ -125,9 +135,17 @@ export default {
     usedWaterPrefix: 'Вы израсходовали',
     gallons: 'Галлонов',
     filterPurchase: 'Купить фильтр',
+    remoteResetFilter: 'Удаленный сброс фильтра {filter}',
+    filterResetting: 'Сброс',
+    remoteResetTitle: 'Подтвердите сброс фильтра',
+    remoteResetDesc:
+      'Будет сброшен ресурс фильтра {filter}. Продолжайте только после замены фильтра.',
+    confirmReset: 'Подтвердить сброс',
+    confirmResetCountdown: 'Подтвердить сброс ({seconds}с)',
     resetGuide: 'Инструкция по сбросу',
     howToResetFilterLifetime: 'Как сбросить счетчик ресурса фильтра',
-    resetGuideTemplate: 'Нажмите и удерживайте кнопку фильтра {filter} в течение {seconds} секунд, чтобы сбросить счетчик ресурса фильтра.',
+    resetGuideTemplate:
+      'Нажмите и удерживайте кнопку фильтра {filter} в течение {seconds} секунд, чтобы сбросить счетчик ресурса фильтра.',
     filterLifeEnded: 'Ресурс фильтра исчерпан. Замените его в ближайшее время.',
     daysUsed: 'Дней использования',
     filterTitleSuffix: 'Фильтр',
@@ -199,6 +217,12 @@ export default {
     usedWaterPrefix: '已使用',
     gallons: '加仑',
     filterPurchase: '购买滤芯',
+    remoteResetFilter: '远程复位{filter}滤芯',
+    filterResetting: '复位中',
+    remoteResetTitle: '确认复位滤芯',
+    remoteResetDesc: '即将复位 {filter} 滤芯寿命，请确认滤芯已更换后再操作。',
+    confirmReset: '确认复位',
+    confirmResetCountdown: '确认复位（{seconds}s）',
     resetGuide: '重置指南',
     howToResetFilterLifetime: '如何重置滤芯寿命',
     resetGuideTemplate: '长按 {filter} 按钮 {seconds} 秒以重置滤芯寿命。',
@@ -217,11 +241,13 @@ export default {
     errorCodePrefix: '错误代码：',
     errorE8Desc: '水龙头与净水器通信失败，请检查连接。',
     errorE15Desc: '系统连续运行 2 小时触发超时保护。',
-    errorGeneralDesc: '系统异常。请断电 1 分钟后重新上电并观察是否恢复。若仍显示错误码，请联系客服。',
+    errorGeneralDesc:
+      '系统异常。请断电 1 分钟后重新上电并观察是否恢复。若仍显示错误码，请联系客服。',
     errorHeatLongDesc:
       '系统长时间持续加热。请检查当地沸点，若低于 203˚F，请先调整沸点后重新上电。若错误仍存在，请联系客服。',
     errorWaterFlowDesc:
       '可能出现无出水、流量异常或系统异常。通常由未进水或水管弯折导致，请检查后重新上电。若错误仍存在，请联系客服。',
-    errorTankTempDesc: '加热水箱温度异常。请重新上电恢复。若仍报错，可能为温度传感器故障，请联系客服。',
+    errorTankTempDesc:
+      '加热水箱温度异常。请重新上电恢复。若仍报错，可能为温度传感器故障，请联系客服。',
   },
 };
