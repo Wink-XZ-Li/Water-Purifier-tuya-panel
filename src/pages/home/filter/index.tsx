@@ -58,6 +58,8 @@ export function FilterManage(props) {
   const showRemoteReset =
     pid === 'yhk26gfskjuyafgh' && type === '0' && dpState.support_remote_reset === true;
   const isResetting = showRemoteReset && dpState.ro_filter_reset === true;
+  const hasFault = dpState.fault !== 0;
+  const resetDisabled = isResetting || hasFault;
   const [resetConfirmVisible, setResetConfirmVisible] = useState(false);
   const [resetCountdown, setResetCountdown] = useState(5);
 
@@ -77,6 +79,12 @@ export function FilterManage(props) {
     }, 1000);
     return () => clearInterval(timer);
   }, [resetConfirmVisible]);
+
+  useEffect(() => {
+    if (hasFault) {
+      setResetConfirmVisible(false);
+    }
+  }, [hasFault]);
 
   // 产品配置
   const { mainUiConfig } = productConfig[pid];
@@ -168,7 +176,7 @@ export function FilterManage(props) {
   };
 
   const confirmRemoteReset = () => {
-    if (resetCountdown > 0) {
+    if (resetCountdown > 0 || hasFault) {
       return;
     }
     setResetConfirmVisible(false);
@@ -247,9 +255,9 @@ export function FilterManage(props) {
           <Button
             className={styles.sectionItem}
             id="remoteReset"
-            disabled={isResetting}
+            disabled={resetDisabled}
             onClick={() => {
-              if (!isResetting) {
+              if (!resetDisabled) {
                 setResetCountdown(5);
                 setResetConfirmVisible(true);
               }
