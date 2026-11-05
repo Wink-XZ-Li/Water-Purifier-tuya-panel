@@ -8,7 +8,7 @@ import {
   showModal,
   Image,
 } from '@ray-js/ray';
-import { useActions, useDevInfo, useDpSchema, useProps } from '@ray-js/panel-sdk';
+import { useActions, useDevInfo, useProps } from '@ray-js/panel-sdk';
 import Svg from '@ray-js/svg';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import Strings from '@/i18n';
@@ -20,6 +20,16 @@ export enum FilterType {
   ro,
   pcf,
 }
+
+const REMOTE_RESET_PIDS = [
+  'yhk26gfskjuyafgh',
+  'snqq6cftzk9shssv',
+  'lja0jbxm9hdhargs',
+  'oekfxto4k2yaglsd',
+  'rdrqs27qctf11vmn',
+  'z0xsaptrkwdyjy9i',
+  'bijpoxamfcgyokmh',
+];
 
 let resetImageUrl = '';
 
@@ -54,12 +64,7 @@ export function FilterManage(props) {
   const { type } = props.location.query;
   const modelStr = dpState.model;
   const actions = useActions();
-  // dp150 仅新设备上报 true；dp17 常规为 false，复位中为 true
-  const showRemoteReset =
-    pid === 'yhk26gfskjuyafgh' && type === '0' && dpState.support_remote_reset === true;
-  const isResetting = showRemoteReset && dpState.ro_filter_reset === true;
   const hasFault = dpState.fault !== 0;
-  const resetDisabled = isResetting || hasFault;
   const [resetConfirmVisible, setResetConfirmVisible] = useState(false);
   const [resetCountdown, setResetCountdown] = useState(5);
 
@@ -105,6 +110,13 @@ export function FilterManage(props) {
   console.log('pcf', pcf_config);
   console.log('ro', ro_config);
   const filter = type === '0' ? ro_config : pcf_config;
+  const isRoPage = type === '0';
+  // dp150 为 true 才支持远程复位。dp17 复位 RO，dp20 复位 PCF；只有 RO 的产品没有 dp20。
+  const resetCode = isRoPage ? 'ro_filter_reset' : mainUiConfig.pcf ? 'cbpa_filter_reset' : '';
+  const showRemoteReset =
+    REMOTE_RESET_PIDS.includes(pid) && dpState.support_remote_reset === true && Boolean(resetCode);
+  const isResetting = showRemoteReset && dpState[resetCode] === true;
+  const resetDisabled = isResetting || hasFault;
   const title = `${filter.name} ${Strings.getLang('filterTitleSuffix')}`;
   const filterTime = type === '0' ? roFiltertime : pcfFiltertime;
   const filterDays = type === '0' ? roFiltertimeDay : pcfFiltertimeDay;
@@ -180,7 +192,7 @@ export function FilterManage(props) {
       return;
     }
     setResetConfirmVisible(false);
-    actions.ro_filter_reset?.set(true);
+    actions[resetCode]?.set(true);
   };
 
   setNavigationBarTitle({ title });
