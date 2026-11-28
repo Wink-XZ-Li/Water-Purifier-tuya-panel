@@ -239,6 +239,14 @@ border: #afa3a3 0.5px solid !important;
   // border-color: #ccc;
 }
 
+// Seven equal gears share one bar. Clip a long label instead of painting over the next gear.
+.heatTabs7 {
+  :global(.rayui-tabs-control-item) {
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+}
+
 .tabBorder {
   position: absolute;
   height: 50rpx;
