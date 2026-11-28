@@ -7,10 +7,10 @@ import fs from 'node:fs';
 import {
   activeHeatLevelKey,
   heatLevelDp,
-  heatLevelLabel,
   heatLevelOptions,
   isSevenLevelTempDp,
   resolveHeatLevelMode,
+  selectedHeatLevelIndex,
 } from '../src/utils/heatLevel.ts';
 import strings from '../src/i18n/strings.ts';
 
@@ -55,14 +55,20 @@ assert.deepEqual(
   seven.map(item => item.value),
   ['1', '2', '3', '4', '5', '6', '7']
 );
-assert.equal(seven[0].labelKey, 'roomTemp');
-assert.equal(seven[0].text, undefined);
+assert.equal(seven[0].text, '77℉');
 assert.deepEqual(
   seven.slice(1).map(item => item.text),
   TEMPS_6
 );
-assert.equal(heatLevelLabel(seven[0], () => '常温'), '常温');
-assert.equal(heatLevelLabel(seven[1], () => '常温'), '113℉');
+assert.equal(selectedHeatLevelIndex(7, '6', '1'), 0);
+assert.equal(selectedHeatLevelIndex(7, '1', '7'), 6);
+assert.equal(heatLevelOptions(7)[selectedHeatLevelIndex(7, '6', '7')].text, '203℉');
+// A stale level2 value must not select a 7th gear after DP151 returns to 6-level mode.
+assert.equal(selectedHeatLevelIndex(6, '6', '7'), 5);
+assert.equal(heatLevelOptions(6)[selectedHeatLevelIndex(6, '6', '7')].text, '203℉');
+assert.equal(selectedHeatLevelIndex(6, '1', '7'), 0);
+assert.equal(selectedHeatLevelIndex(4, '3', '7'), 2);
+assert.equal(selectedHeatLevelIndex(6, undefined, '7'), -1);
 
 assert.equal(activeHeatLevelKey(6, '3', '1'), '3');
 assert.equal(activeHeatLevelKey(4, '2', '1'), '2');
@@ -70,10 +76,9 @@ assert.equal(activeHeatLevelKey(7, '6', '1'), '1');
 assert.equal(activeHeatLevelKey(7, '6', 4), '4');
 assert.equal(activeHeatLevelKey(7, '6', undefined), undefined);
 
-assert.equal(strings.en.roomTemp, 'Room');
-assert.equal(strings.zh.roomTemp, '常温');
-assert.equal(strings.ru.roomTemp, 'Комн.');
-assert.ok(strings.ru.roomTemp.length <= 6);
+for (const locale of [strings.en, strings.zh, strings.ru]) {
+  assert.equal(Object.prototype.hasOwnProperty.call(locale, 'roomTemp'), false);
+}
 
 const productConfig = JSON.parse(
   fs.readFileSync(new URL('../src/configuration/productConfig.json', import.meta.url), 'utf8')
@@ -106,6 +111,12 @@ assert.equal(home.includes('hideCurrentTemp'), false);
 assert.equal(home.includes('showCurrentTemp'), false);
 assert.ok(home.includes("{tempCurrent+' '+'℉'}"));
 assert.ok(home.includes('mainUiConfig.hotWaterTemp &&'));
+assert.ok(home.includes('key={heatMode}'));
+assert.ok(home.includes('selected: selectedHeatLevelIndex(heatMode, heatLevel, heatLevel2)'));
+assert.equal(home.includes('roomTemp'), false);
+assert.equal(home.includes('常温'), false);
+assert.ok(home.includes("text: '77℉'") === false);
+assert.ok(fs.readFileSync(new URL('../src/utils/heatLevel.ts', import.meta.url), 'utf8').includes("text: '77℉'"));
 const helper = fs.readFileSync(new URL('../src/utils/heatLevel.ts', import.meta.url), 'utf8');
 assert.equal(helper.includes('shouldHideCurrentTemp'), false);
 

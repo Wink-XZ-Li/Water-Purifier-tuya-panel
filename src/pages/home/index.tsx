@@ -11,7 +11,7 @@ import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
 import { clearFilterReminderCooldown, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
-import { activeHeatLevelKey, heatLevelDp, heatLevelLabel, heatLevelOptions, resolveHeatLevelMode } from '@/utils/heatLevel';
+import { activeHeatLevelKey, heatLevelDp, heatLevelOptions, resolveHeatLevelMode, selectedHeatLevelIndex } from '@/utils/heatLevel';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -153,7 +153,7 @@ export function Home() {
   // 计算属性
   const disableHeat =  (fault !== 0)
 
-  // DP151 picks DP105 (6 gears) or DP110 (7 gears, first gear is room temp).
+  // DP151 picks DP105 (6 gears) or DP110 (7 gears, first gear is 77℉).
   // 4-level products ignore DP151 and stay on DP105.
   const heatMode = resolveHeatLevelMode({
     heatingTemp4: mainUiConfig.heatingTemp4,
@@ -502,8 +502,8 @@ export function Home() {
           dpName: Strings.getLang('hotWaterTemperature'),
           dpId: heatDp.id,
           rangeKeys,
-          selected: rangeKeys.findIndex(item => item === activeHeatKey),
-          rangeValues: heatOptions.map(item => heatLevelLabel(item, key => Strings.getLang(key)))
+          selected: selectedHeatLevelIndex(heatMode, heatLevel, heatLevel2),
+          rangeValues: heatOptions.map(item => item.text)
         }
       ]
     })
@@ -776,6 +776,9 @@ export function Home() {
               pointerEvents: disableEditFaucetProp?'none':"auto"
             }}>
               <Tabs.SegmentedPicker
+              // Remount when the gear count changes. The tab bar measures segment
+              // width once; a 7-gear measurement leaves the pill misaligned on 6 gears.
+              key={heatMode}
               disableMoveControls={disableHeat}
               className={`${styles.tab}${heatMode === 7 ? ` ${styles.heatTabs7}` : ''}`}
               // height='20px'
@@ -786,12 +789,12 @@ export function Home() {
               activeKey={activeHeatKey}
               tabBarUnderlineStyle={{ backgroundColor: disableEditFaucetProp?mainUiConfig.themeColorOp:mainUiConfig.themeColor, borderRadius: '16px'}}
               onChange={(activekey) => {
-                // 只写当前档位 DP。常温（level2 "1"）不联动关闭加热开关。
+                // 只写当前档位 DP。第一档（level2 "1" / 77℉）不联动关闭加热开关。
                 actions[heatDp.code].set(activekey);
               }}
               >
                 {heatOptions.map(option => (
-                  <Tabs.TabPanel tab={heatLevelLabel(option, key => Strings.getLang(key))} tabKey={option.value}/>))
+                  <Tabs.TabPanel tab={option.text} tabKey={option.value}/>))
                 }
               </Tabs.SegmentedPicker>
             </View>

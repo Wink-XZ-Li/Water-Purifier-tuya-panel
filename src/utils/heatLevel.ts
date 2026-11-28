@@ -3,7 +3,7 @@
  *
  * Old firmware writes DP105 `level` (enum "1"–"6").
  * New firmware reports DP151 `temp_level_dp` and writes DP110 `level2`
- * (enum "1"–"7", where "1" is room temperature and "7" is the hottest).
+ * (enum "1"–"7", where "1" is 77℉ and "7" is the hottest).
  *
  * Which DP to use is decided from the live DP151 value, not from whether
  * the schema lists `level2`. DP151's range is `default` / `105` / `110`.
@@ -11,17 +11,16 @@
  * enum index instead uses 0 = default, 1 = 105, 2 = 110, so index 2 is
  * also treated as 7-level mode.
  *
- * DP110 "2"–"7" show the same temperatures as DP105 "1"–"6".
- * Choosing room temperature must not turn the heat switch off.
- * The top temp_current column stays visible in every gear, including room temperature.
+ * DP110 "1" is 77℉. DP110 "2"–"7" show the same temperatures as DP105 "1"–"6".
+ * Choosing the first gear must not turn the heat switch off.
+ * The top temp_current column stays visible in every gear.
  */
 
 export type HeatLevelMode = 4 | 6 | 7;
 
 export type HeatLevelOption = {
   value: string;
-  text?: string;
-  labelKey?: 'roomTemp';
+  text: string;
 };
 
 export const HEAT_LEVEL_DP_CODE = 'level' as const;
@@ -76,17 +75,13 @@ export function heatLevelOptions(mode: HeatLevelMode): HeatLevelOption[] {
   if (mode === 6) {
     return numbered(TEMPS_6, 1);
   }
-  return [{ value: '1', labelKey: 'roomTemp' }, ...numbered(TEMPS_6, 2)];
+  return [{ value: '1', text: '77℉' }, ...numbered(TEMPS_6, 2)];
 }
 
-export function heatLevelLabel(
-  option: HeatLevelOption,
-  translate: (key: 'roomTemp') => string
-): string {
-  if (option.labelKey) {
-    return translate(option.labelKey);
-  }
-  return option.text || '';
+/** Index passed to the timer page for the gear that is selected in this mode. */
+export function selectedHeatLevelIndex(mode: HeatLevelMode, level: unknown, level2: unknown): number {
+  const key = activeHeatLevelKey(mode, level, level2);
+  return heatLevelOptions(mode).findIndex(item => item.value === key);
 }
 
 /**
