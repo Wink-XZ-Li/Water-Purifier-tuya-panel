@@ -10,7 +10,7 @@ import { FilterType } from './filter';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
-import { clearFilterReminderCooldown, FILTER_REMINDER_COOLDOWN_MS, getFilterReminderStorageKey, hasFilterBeenReset, shouldClearFilterReminderCooldown } from '@/utils/filterReminder';
+import { clearFilterReminderCooldown, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -295,12 +295,12 @@ export function Home() {
     const expiredFilters: string[] = [];
     if (pcfFiltertime === 0) {
       expiredFilters.push('PCF');
-    } else if (pcfFiltertime <= 10) {
+    } else if (isFilterInReminderWindow(pcfFiltertime, pcf_config.maxDays)) {
       expiringFilters.push('PCF');
     }
     if (roFiltertime === 0) {
       expiredFilters.push('RO');
-    } else if (roFiltertime <= 10) {
+    } else if (isFilterInReminderWindow(roFiltertime, ro_config.maxDays)) {
       expiringFilters.push('RO');
     }
     const messages: string[] = [];
@@ -350,7 +350,13 @@ export function Home() {
     if (!id) {
       return;
     }
-    if (!(currentRo <= 10 || currentPcf <= 10)) {
+    const reminderMode = resolveFilterReminderMode(
+      currentRo,
+      currentPcf,
+      ctx.ro_config && ctx.ro_config.maxDays,
+      ctx.pcf_config && ctx.pcf_config.maxDays
+    );
+    if (reminderMode === 'none') {
       return;
     }
     if (filterReminderPendingRef.current) {
@@ -379,7 +385,9 @@ export function Home() {
           const pcfUrl = pcfConfig.fogatti;
           const latestRo = reminderCtxRef.current.roFiltertime;
           const latestPcf = reminderCtxRef.current.pcfFiltertime;
-          if ((latestRo <= 10)&&(latestPcf <= 10)) {
+          const roDue = isFilterInReminderWindow(latestRo, roConfig.maxDays);
+          const pcfDue = isFilterInReminderWindow(latestPcf, pcfConfig.maxDays);
+          if (roDue && pcfDue) {
             // 弹出选择按钮
             showActionSheet({
               itemList: [Strings.getLang('pcfFilter'), Strings.getLang('roFilter')],
@@ -392,7 +400,7 @@ export function Home() {
               },
             })
           } else {
-            if (latestRo <= 10) {
+            if (roDue) {
               openURL({url: roUrl})
             } else {
               openURL({url: pcfUrl})
@@ -408,8 +416,8 @@ export function Home() {
       })
     };
 
-    // 低于 3%（含已到期 0）跳过冷却，每次打开首页都弹
-    if (currentRo < 3 || currentPcf < 3) {
+    // 剩余寿命 ≤1%（含已到期 0）跳过冷却，每次打开首页都弹
+    if (reminderMode === 'every-open') {
       openPopup();
       return;
     }
@@ -432,10 +440,9 @@ export function Home() {
         if (res.data) {
           try {
             const lastPopTime = JSON.parse(res.data).date;
-            const lastPopDate = new Date(lastPopTime);
-            const diff = Date.now() - lastPopDate.getTime();
-            // 3%–10%（含两端）冷却 7 天；无记录、解析失败或超过 7 天则写入并弹出
-            if (!lastPopTime || Number.isNaN(lastPopDate.getTime()) || diff > FILTER_REMINDER_COOLDOWN_MS) {
+            const lastPopMs = new Date(lastPopTime).getTime();
+            // 提前提醒窗口内每天一次；无记录、解析失败或距上次超过 1 天则写入并弹出
+            if (shouldOpenFilterReminder('daily', lastPopTime ? lastPopMs : null, Date.now())) {
               writeAndOpen();
             } else {
               filterReminderPendingRef.current = false;
@@ -476,7 +483,12 @@ export function Home() {
     const prev = prevFilterTimesRef.current;
     if (
       hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
-      shouldClearFilterReminderCooldown(roFiltertime, pcfFiltertime)
+      shouldClearFilterReminderCooldown(
+        roFiltertime,
+        pcfFiltertime,
+        ro_config.maxDays,
+        pcf_config.maxDays
+      )
     ) {
       clearFilterReminderCooldown(filterDeviceId);
       filterReminderPendingRef.current = false;
@@ -487,7 +499,7 @@ export function Home() {
     if (typeof pcfFiltertime === 'number') {
       prev.pcf = pcfFiltertime;
     }
-  }, [roFiltertime, pcfFiltertime, filterDeviceId]);
+  }, [roFiltertime, pcfFiltertime, filterDeviceId, ro_config.maxDays, pcf_config.maxDays]);
 
   // 将number转换为时间字符串
   function formatTime(minutes) {

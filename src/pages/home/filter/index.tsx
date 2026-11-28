@@ -98,24 +98,6 @@ export function FilterManage(props) {
 
   const prevFilterTimesRef = useRef<{ ro?: number; pcf?: number }>({});
 
-  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录，以便重新计
-  useEffect(() => {
-    const id = devInfo.devId;
-    const prev = prevFilterTimesRef.current;
-    if (
-      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
-      shouldClearFilterReminderCooldown(roFiltertime, pcfFiltertime)
-    ) {
-      clearFilterReminderCooldown(id);
-    }
-    if (typeof roFiltertime === 'number') {
-      prev.ro = roFiltertime;
-    }
-    if (typeof pcfFiltertime === 'number') {
-      prev.pcf = pcfFiltertime;
-    }
-  }, [roFiltertime, pcfFiltertime, devInfo.devId]);
-
   // 产品配置
   const { mainUiConfig } = productConfig[pid];
   const configuration = productConfig[pid];
@@ -134,6 +116,30 @@ export function FilterManage(props) {
       : filterConfig.defaultRO;
   console.log('pcf', pcf_config);
   console.log('ro', ro_config);
+
+  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录，以便重新计
+  useEffect(() => {
+    const id = devInfo.devId;
+    const prev = prevFilterTimesRef.current;
+    if (
+      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
+      shouldClearFilterReminderCooldown(
+        roFiltertime,
+        pcfFiltertime,
+        ro_config.maxDays,
+        pcf_config.maxDays
+      )
+    ) {
+      clearFilterReminderCooldown(id);
+    }
+    if (typeof roFiltertime === 'number') {
+      prev.ro = roFiltertime;
+    }
+    if (typeof pcfFiltertime === 'number') {
+      prev.pcf = pcfFiltertime;
+    }
+  }, [roFiltertime, pcfFiltertime, devInfo.devId, ro_config.maxDays, pcf_config.maxDays]);
+
   const filter = type === '0' ? ro_config : pcf_config;
   const isRoPage = type === '0';
   // dp150 为 true 才支持远程复位。dp17 复位 RO，dp20 复位 PCF；只有 RO 的产品没有 dp20。
