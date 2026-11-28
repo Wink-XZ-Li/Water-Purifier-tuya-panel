@@ -13,7 +13,7 @@
         "name": "PCF",
         "models": ["WP800A0G","WP1000A0G","WD800A0G","WP800A1G","WP1000A1G","WD800A1G"], 
         "amazon": "https://www.amazon.com/dp/B0D3GBM3LY", 
-        "fogatti": "https://watercomfortdepot.com/products/pcf-filter-replacement-cartridge",
+        "fogatti": "https://mizudo.com/products/pcf-filter-replacement-cartridge",
         "maxDays": 360,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the PCF button for 3 seconds to reset the filter lifetime."
@@ -22,7 +22,7 @@
         "name": "PCF",
         "models": ["WD600A0W","WP600A0W","WP800A1W","WP1000A1W","WD600A2W","WP600A2W","WP800A2W","WP1000A2W"], 
         "amazon": "https://www.amazon.com/dp/B0DPG6JR2P", 
-        "fogatti": "https://watercomfortdepot.com/products/pcf-filter-for-mizudo-pureflo-megaflo-mini-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
+        "fogatti": "https://mizudo.com/products/pcf-filter-for-mizudo-pureflo-megaflo-mini-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
         "maxDays": 360,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the PCF button for 3 seconds to reset the filter lifetime."
@@ -32,7 +32,7 @@
         "name": "PCF",
         "models": ["EWP600A0W", "EWP800A0W", "EWP1000A0W"],
         "amazon": "https://www.amazon.com/dp/B0FSKZ8RQL", 
-        "fogatti": "https://www.amazon.com/dp/B0FSKZ8RQL",
+        "fogatti": "https://electrolux-water.com/products/electrolux-pureessence-pcf-mnr-mineralization-filter",
         "maxDays": 360,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the PCF button for 3 seconds to reset the filter lifetime."
@@ -52,7 +52,7 @@
         "name": "RO",
         "models": ["WP800A0G", "WD800A0G", "WP800A1G", "WD800A1G"], 
         "amazon": "https://www.amazon.com/dp/B0D3GBJKB7", 
-        "fogatti": "https://watercomfortdepot.com/products/800gpd-ro-filter-replacement-cartridge",
+        "fogatti": "https://mizudo.com/products/800gpd-ro-filter-replacement-cartridge",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -61,7 +61,7 @@
         "name": "RO",
         "models": ["WP1000A0G", "WP1000A1G"], 
         "amazon": "https://www.amazon.com/dp/B0D3GDB334", 
-        "fogatti": "https://watercomfortdepot.com/products/1000gpd-ro-filter-replacement-cartridge",
+        "fogatti": "https://mizudo.com/products/1000gpd-ro-filter-replacement-cartridge",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -70,7 +70,7 @@
         "name": "RO",
         "models": ["WD600A0W", "WD600A2W"], 
         "amazon": "https://www.amazon.com/dp/B0DJS77D62", 
-        "fogatti": "https://watercomfortdepot.com/products/ro-filter-for-mizudo-pureflo-400g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
+        "fogatti": "https://mizudo.com/products/ro-filter-for-mizudo-pureflo-400g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
         "maxDays": 720,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -79,7 +79,7 @@
         "name": "RO",
         "models": ["WP600A0W", "WP600A2W"], 
         "amazon": "https://www.amazon.com/dp/B0DPG78585", 
-        "fogatti": "https://watercomfortdepot.com/products/ro-filter-for-mizudo-pureflo-600g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
+        "fogatti": "https://mizudo.com/products/ro-filter-for-mizudo-pureflo-600g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
         "maxDays": 720,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -88,7 +88,7 @@
         "name": "RO",
         "models": ["WP800A1W", "WP800A2W"], 
         "amazon": "https://www.amazon.com/dp/B0DPG6PSHM", 
-        "fogatti": "https://watercomfortdepot.com/products/ro-filter-for-mizudo-megaflo-mini-800g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
+        "fogatti": "https://mizudo.com/products/ro-filter-for-mizudo-megaflo-mini-800g-reverse-osmosis-water-filter-tankless-under-sink-ro-water-filtration-system",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -97,7 +97,7 @@
         "name": "RO",
         "models": ["WP1000A1W", "WP1000A2W"], 
         "amazon": "https://www.amazon.com/dp/B0DJS6VCJ6", 
-        "fogatti": "https://watercomfortdepot.com/products/ro-filter-for-mizudo-megaflo-mini-1000g-reverse-osmosis-water-filter-tankless-ro-water-filtration-system-under-sink",
+        "fogatti": "https://mizudo.com/products/ro-filter-for-mizudo-megaflo-mini-1000g-reverse-osmosis-water-filter-tankless-ro-water-filtration-system-under-sink",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -106,7 +106,7 @@
         "name": "RO",
         "models": ["WP1200A1G"], 
         "amazon": "", 
-        "fogatti": "",
+        "fogatti": "https://mizudo.com/products/1200g-ro-filter",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -116,7 +116,7 @@
         "name": "RO",
         "models": ["EWP600A0W"],
         "amazon": "",
-        "fogatti": "",
+        "fogatti": "https://electrolux-water.com/products/electrolux-eco-600gpd-ro-replacement-filter",
         "maxDays": 720,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -125,7 +125,7 @@
         "name": "RO",
         "models": ["EWP800A0W"],
         "amazon": "https://www.amazon.com/dp/B0FSKXK4S7",
-        "fogatti": "https://www.amazon.com/dp/B0FSKXK4S7",
+        "fogatti": "https://electrolux-water.com/products/electrolux-pureessence-pcf-mnr-mineralization-filter?variant=48734796513380",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -134,7 +134,7 @@
         "name": "RO",
         "models": ["EWP1000A0W"],
         "amazon": "https://www.amazon.com/dp/B0FSKYGQR7",
-        "fogatti": "https://www.amazon.com/dp/B0FSKYGQR7",
+        "fogatti": "https://electrolux-water.com/products/electrolux-pureessence-pcf-mnr-mineralization-filter?variant=48734796546148",
         "maxDays": 1080,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -143,7 +143,7 @@
         "name": "All-in-One",
         "models": ["EWP600A0W"],
         "amazon": "https://www.amazon.com/dp/B0FSL1HT2C",
-        "fogatti": "https://www.amazon.com/dp/B0FSL1HT2C",
+        "fogatti": "https://electrolux-water.com/products/electrolux-pureessence-pcf-mnr-mineralization-filter?variant=48734796480612",
         "maxDays": 720,
         "remindPercentage": 98,
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
@@ -161,7 +161,7 @@
         "name": "All-in-One",
         "models": ["EWD800A0W"],
         "amazon": "",
-        "fogatti": "",
+        "fogatti": "https://electrolux-water.com/products/electrolux-hot-and-cold-800gpd-ro-system-replacement-filter-24-months",
         "maxDays": 730,
         "remindPercentage": 95,
         "resetGuide": "Press and hold the RO button for 5 seconds to reset the filter lifetime."
