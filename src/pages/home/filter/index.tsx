@@ -12,6 +12,11 @@ import { useActions, useDevInfo, useProps } from '@ray-js/panel-sdk';
 import Svg from '@ray-js/svg';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import Strings from '@/i18n';
+import {
+  clearFilterReminderCooldown,
+  hasFilterBeenReset,
+  shouldClearFilterReminderCooldown,
+} from '@/utils/filterReminder';
 import styles from './index.module.less';
 import productConfig from '../../../configuration/productConfig.json';
 import filterConfig from '../../../configuration/filterConfig.json';
@@ -90,6 +95,26 @@ export function FilterManage(props) {
       setResetConfirmVisible(false);
     }
   }, [hasFault]);
+
+  const prevFilterTimesRef = useRef<{ ro?: number; pcf?: number }>({});
+
+  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录，以便重新计
+  useEffect(() => {
+    const id = devInfo.devId;
+    const prev = prevFilterTimesRef.current;
+    if (
+      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
+      shouldClearFilterReminderCooldown(roFiltertime, pcfFiltertime)
+    ) {
+      clearFilterReminderCooldown(id);
+    }
+    if (typeof roFiltertime === 'number') {
+      prev.ro = roFiltertime;
+    }
+    if (typeof pcfFiltertime === 'number') {
+      prev.pcf = pcfFiltertime;
+    }
+  }, [roFiltertime, pcfFiltertime, devInfo.devId]);
 
   // 产品配置
   const { mainUiConfig } = productConfig[pid];

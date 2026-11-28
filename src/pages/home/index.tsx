@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Switch, Text, View, ScrollView, navigateTo, Image, showModal, Button, Picker, getCurrentPages, router, setStorage, clearStorage, getStorage, openURL, showActionSheet, showToast, hideToast, openTimerPage, getLaunchOptionsSync } from '@ray-js/ray';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Switch, Text, View, ScrollView, navigateTo, Image, showModal, Button, Picker, getCurrentPages, router, setStorage, clearStorage, getStorage, openURL, showActionSheet, showToast, hideToast, openTimerPage, getLaunchOptionsSync, usePageEvent } from '@ray-js/ray';
 import { useActions, useDevInfo, useDpSchema, useProps } from "@ray-js/panel-sdk";
 import PressKey from '@ray-js/presskey';
 import { TopBar } from '@/components';
@@ -10,6 +10,7 @@ import { FilterType } from './filter';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
+import { clearFilterReminderCooldown, FILTER_REMINDER_COOLDOWN_MS, getFilterReminderStorageKey, hasFilterBeenReset, shouldClearFilterReminderCooldown } from '@/utils/filterReminder';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -92,8 +93,12 @@ export function Home() {
         query: { deviceId }
       } = getLaunchOptionsSync();
   const devInfo = useDevInfo();
+  const filterDeviceId = deviceId || (devInfo && devInfo.devId);
   const dpState = useProps(state => state);
   const actions = useActions();
+  const filterReminderPendingRef = useRef(false);
+  const pageVisibleRef = useRef(true);
+  const prevFilterTimesRef = useRef<{ ro?: number; pcf?: number }>({});
   console.log('dpState:', dpState)
   const pid = devInfo['productId'];
 
@@ -281,7 +286,7 @@ export function Home() {
 
   const popupPureWaterInfo = ActionSheet.createPopup();
   const popupFlushMode = ActionSheet.createPopup();
-  const popupFilterInfo = ActionSheet.createPopup();
+  const popupFilterInfo = useMemo(() => ActionSheet.createPopup(), []);
   const makeErrorCodeTitle = (code: string) => `${Strings.getLang('errorCodePrefix')}${code}`;
 
   const getFilterReminderMessage = () => {
@@ -317,6 +322,173 @@ export function Home() {
     messages.push(Strings.getLang('replaceNowForOptimalPerformance'));
     return messages.join(' ');
   };
+
+  const reminderCtxRef = useRef({
+    filterDeviceId,
+    roFiltertime,
+    pcfFiltertime,
+    ro_config,
+    pcf_config,
+    getFilterReminderMessage,
+    popupFilterInfo,
+  });
+  reminderCtxRef.current = {
+    filterDeviceId,
+    roFiltertime,
+    pcfFiltertime,
+    ro_config,
+    pcf_config,
+    getFilterReminderMessage,
+    popupFilterInfo,
+  };
+
+  const tryOpenFilterReminder = useCallback(() => {
+    const ctx = reminderCtxRef.current;
+    const id = ctx.filterDeviceId;
+    const currentRo = ctx.roFiltertime;
+    const currentPcf = ctx.pcfFiltertime;
+    if (!id) {
+      return;
+    }
+    if (!(currentRo <= 10 || currentPcf <= 10)) {
+      return;
+    }
+    if (filterReminderPendingRef.current) {
+      return;
+    }
+    filterReminderPendingRef.current = true;
+
+    const openPopup = () => {
+      if (!pageVisibleRef.current) {
+        filterReminderPendingRef.current = false;
+        return;
+      }
+      const {
+        popupFilterInfo: popup,
+        ro_config: roConfig,
+        pcf_config: pcfConfig,
+        getFilterReminderMessage: getMessage,
+      } = reminderCtxRef.current;
+      popup.open({
+        header: `🔔 ${Strings.getLang('filterAlertHeader')}`,
+        headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
+        okText: Strings.getLang('buyNow'),
+        cancelText: Strings.getLang('confirm'),
+        onOk() {
+          const roUrl = roConfig.fogatti;
+          const pcfUrl = pcfConfig.fogatti;
+          const latestRo = reminderCtxRef.current.roFiltertime;
+          const latestPcf = reminderCtxRef.current.pcfFiltertime;
+          if ((latestRo <= 10)&&(latestPcf <= 10)) {
+            // 弹出选择按钮
+            showActionSheet({
+              itemList: [Strings.getLang('pcfFilter'), Strings.getLang('roFilter')],
+              success(params) {
+                if (params.tapIndex===0) {
+                  openURL({url: pcfUrl})
+                } else if (params.tapIndex===1) {
+                  openURL({url: roUrl})
+                }
+              },
+            })
+          } else {
+            if (latestRo <= 10) {
+              openURL({url: roUrl})
+            } else {
+              openURL({url: pcfUrl})
+            }
+          }
+          popup.close()
+        },
+        content: (
+          <View style={{ padding: 16 , alignItems: 'flex-start', flexDirection: 'column', display: 'flex'}}>
+            <Text className={styles.infoSectionTitle}>{getMessage()}</Text>
+          </View>
+          )
+      })
+    };
+
+    // 低于 3%（含已到期 0）跳过冷却，每次打开首页都弹
+    if (currentRo < 3 || currentPcf < 3) {
+      openPopup();
+      return;
+    }
+
+    const writeAndOpen = () => {
+      setStorage({
+        key: getFilterReminderStorageKey(id),
+        data: JSON.stringify({ date: new Date().toISOString() }),
+      });
+      openPopup();
+    };
+
+    getStorage({
+      key: getFilterReminderStorageKey(id),
+      success: (res) => {
+        if (!pageVisibleRef.current) {
+          filterReminderPendingRef.current = false;
+          return;
+        }
+        if (res.data) {
+          try {
+            const lastPopTime = JSON.parse(res.data).date;
+            const lastPopDate = new Date(lastPopTime);
+            const diff = Date.now() - lastPopDate.getTime();
+            // 3%–10%（含两端）冷却 7 天；无记录、解析失败或超过 7 天则写入并弹出
+            if (!lastPopTime || Number.isNaN(lastPopDate.getTime()) || diff > FILTER_REMINDER_COOLDOWN_MS) {
+              writeAndOpen();
+            } else {
+              filterReminderPendingRef.current = false;
+            }
+          } catch (e) {
+            writeAndOpen();
+          }
+        } else {
+          writeAndOpen();
+        }
+      },
+      fail: () => {
+        if (!pageVisibleRef.current) {
+          filterReminderPendingRef.current = false;
+          return;
+        }
+        writeAndOpen();
+      },
+    });
+  }, []);
+
+  usePageEvent('onShow', () => {
+    pageVisibleRef.current = true;
+    tryOpenFilterReminder();
+  });
+
+  usePageEvent('onHide', () => {
+    pageVisibleRef.current = false;
+    filterReminderPendingRef.current = false;
+  });
+
+  useEffect(() => {
+    tryOpenFilterReminder();
+  }, [roFiltertime, pcfFiltertime, filterDeviceId, tryOpenFilterReminder]);
+
+  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录
+  useEffect(() => {
+    const prev = prevFilterTimesRef.current;
+    if (
+      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
+      shouldClearFilterReminderCooldown(roFiltertime, pcfFiltertime)
+    ) {
+      clearFilterReminderCooldown(filterDeviceId);
+      filterReminderPendingRef.current = false;
+    }
+    if (typeof roFiltertime === 'number') {
+      prev.ro = roFiltertime;
+    }
+    if (typeof pcfFiltertime === 'number') {
+      prev.pcf = pcfFiltertime;
+    }
+  }, [roFiltertime, pcfFiltertime, filterDeviceId]);
+
   // 将number转换为时间字符串
   function formatTime(minutes) {
     const hours = Math.floor(minutes / 60);
@@ -393,90 +565,6 @@ export function Home() {
 
   /// 此model用于获取图片与名称
   // const model = (modelStr in models)?models[modelStr]:models["default"]
-
-  /// 判断是否要弹出滤芯提醒
-  // clearStorage()
-  // 获取是否已经弹出过滤芯购买弹窗
-  if (roFiltertime<=10||pcfFiltertime<=10) {
-    const now = new Date();
-    // 设置滤芯的info并更新日期
-    function updatePopFilterDate() {
-      setStorage({key: "popFilterDate", data: JSON.stringify({date: now.toISOString()})})
-    }
-    getStorage({
-      key: 'popFilterDate',
-      success: (res) => {
-        if (res.data) {
-          const lastPopTime = JSON.parse(res.data).date;
-          const lastPopDate = new Date(lastPopTime);
-          const diff = now.getTime() - lastPopDate.getTime();
-          // 大于15天提示并更新日期
-          if (diff > 1000*3600*24*15) {
-          // if (diff > 1000*3) {
-            updatePopFilterDate()
-            setTimeout(() => {
-              popupFlushMode.open({
-                header: `🔔 ${Strings.getLang('filterAlertHeader')}`,
-                headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
-                okText: Strings.getLang('buyNow'),
-                cancelText: Strings.getLang('confirm'),
-                onOk() {
-                  const roUrl = ro_config.fogatti;
-                  const pcfUrl = pcf_config.fogatti;
-                  if ((roFiltertime <= 10)&&(pcfFiltertime <= 10)) {
-                    // 弹出选择按钮
-                    showActionSheet({
-                      itemList: [Strings.getLang('pcfFilter'), Strings.getLang('roFilter')],
-                      success(params) {
-                        if (params.tapIndex===0) {
-                          openURL({url: pcfUrl})
-                        } else if (params.tapIndex===1) {
-                          openURL({url: roUrl})
-                        }
-                      },
-                    })
-                  } else {
-                    if (roFiltertime <= 10) {
-                      openURL({url: roUrl})
-                    } else {
-                      openURL({url: pcfUrl})
-                    }
-                  }
-                  popupFlushMode.close()
-                },
-                content: (
-                  <View style={{ padding: 16 , alignItems: 'flex-start', flexDirection: 'column', display: 'flex'}}>
-                    <Text className={styles.infoSectionTitle}>{getFilterReminderMessage()}</Text>
-                  </View>
-                  )
-              })
-            }, 1000);
-          }
-        }
-        else {
-          updatePopFilterDate()
-        }
-      }
-    });
-    // getStorage({
-    //   key: 'roPCFinfo',
-    //   success: (res) => {
-    //     if (res.data) {
-    //       const lastPopTime = JSON.parse(res.data).showDate;
-    //       const lastPopDate = new Date(lastPopTime);
-    //       const diff = now.getTime() - lastPopDate.getTime();
-    //       // 大于30天提示并更新日期
-    //       // if (diff > 1000*3600*24*30) {
-    //       if (diff > 1) {
-    //         setROandUpdate()
-    //       }
-    //     }
-    //     else {
-    //       setROandUpdate()
-    //     }
-    //   }
-    // });
-  }
 
   return (
     <View className={styles.view} style={{background: mainUiConfig.bgColor, fontFamily: mainUiConfig.font}}>
