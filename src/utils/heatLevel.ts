@@ -13,6 +13,7 @@
  *
  * DP110 "2"–"7" show the same temperatures as DP105 "1"–"6".
  * Choosing room temperature must not turn the heat switch off.
+ * The top temp_current column stays visible in every gear, including room temperature.
  */
 
 export type HeatLevelMode = 4 | 6 | 7;
@@ -86,15 +87,6 @@ export function heatLevelLabel(
     return translate(option.labelKey);
   }
   return option.text || '';
-}
-
-/** Room gear is level2 "1". Numeric 1 is the same value if the bridge coerces the enum. */
-export function isRoomTempLevel(level2: unknown): boolean {
-  return level2 === '1' || level2 === 1;
-}
-
-export function shouldHideCurrentTemp(mode: HeatLevelMode | null, level2: unknown): boolean {
-  return mode === 7 && isRoomTempLevel(level2);
 }
 
 /**

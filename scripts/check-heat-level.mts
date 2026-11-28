@@ -11,7 +11,6 @@ import {
   heatLevelOptions,
   isSevenLevelTempDp,
   resolveHeatLevelMode,
-  shouldHideCurrentTemp,
 } from '../src/utils/heatLevel.ts';
 import strings from '../src/i18n/strings.ts';
 
@@ -65,15 +64,6 @@ assert.deepEqual(
 assert.equal(heatLevelLabel(seven[0], () => '常温'), '常温');
 assert.equal(heatLevelLabel(seven[1], () => '常温'), '113℉');
 
-assert.equal(shouldHideCurrentTemp(7, '1'), true);
-assert.equal(shouldHideCurrentTemp(7, 1), true);
-assert.equal(shouldHideCurrentTemp(7, '2'), false);
-assert.equal(shouldHideCurrentTemp(7, '7'), false);
-assert.equal(shouldHideCurrentTemp(6, '1'), false);
-assert.equal(shouldHideCurrentTemp(4, '1'), false);
-assert.equal(shouldHideCurrentTemp(null, '1'), false);
-assert.equal(shouldHideCurrentTemp(7, undefined), false);
-
 assert.equal(activeHeatLevelKey(6, '3', '1'), '3');
 assert.equal(activeHeatLevelKey(4, '2', '1'), '2');
 assert.equal(activeHeatLevelKey(7, '6', '1'), '1');
@@ -111,6 +101,12 @@ assert.equal(handler.includes('actions.heat'), false);
 assert.ok(home.includes('dpId: heatDp.id'));
 assert.ok(home.includes('disableMoveControls={disableHeat}'));
 assert.ok(home.includes("pointerEvents: disableEditFaucetProp?'none':\"auto\""));
-assert.ok(home.includes('const showCurrentTemp = Boolean(mainUiConfig.hotWaterTemp) && !hideCurrentTemp;'));
+assert.equal(home.includes('shouldHideCurrentTemp'), false);
+assert.equal(home.includes('hideCurrentTemp'), false);
+assert.equal(home.includes('showCurrentTemp'), false);
+assert.ok(home.includes("{tempCurrent+' '+'℉'}"));
+assert.ok(home.includes('mainUiConfig.hotWaterTemp &&'));
+const helper = fs.readFileSync(new URL('../src/utils/heatLevel.ts', import.meta.url), 'utf8');
+assert.equal(helper.includes('shouldHideCurrentTemp'), false);
 
 console.log('heat level checks passed');

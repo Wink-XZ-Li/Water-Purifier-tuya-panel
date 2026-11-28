@@ -11,7 +11,7 @@ import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
 import { clearFilterReminderCooldown, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
-import { activeHeatLevelKey, heatLevelDp, heatLevelLabel, heatLevelOptions, resolveHeatLevelMode, shouldHideCurrentTemp } from '@/utils/heatLevel';
+import { activeHeatLevelKey, heatLevelDp, heatLevelLabel, heatLevelOptions, resolveHeatLevelMode } from '@/utils/heatLevel';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -163,9 +163,6 @@ export function Home() {
   const heatOptions = heatMode ? heatLevelOptions(heatMode) : [];
   const heatDp = heatMode ? heatLevelDp(heatMode) : null;
   const activeHeatKey = heatMode ? activeHeatLevelKey(heatMode, heatLevel, heatLevel2) : undefined;
-  const hideCurrentTemp = shouldHideCurrentTemp(heatMode, heatLevel2);
-  const showCurrentTemp = Boolean(mainUiConfig.hotWaterTemp) && !hideCurrentTemp;
-  const stateGridColumns = showCurrentTemp ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)';
 
 
   const roColor = roFiltertime>5?mainUiConfig.themeColor:'red'
@@ -571,7 +568,7 @@ export function Home() {
         <View className={`${styles.baseSection}` } 
         style={{flexDirection: "column"}}>
           <View className={styles.stateSection} 
-          style={{gridTemplateColumns: stateGridColumns}}>
+          style={{gridTemplateColumns: mainUiConfig.hotWaterTemp?'repeat(3, 1fr)':'repeat(2, 1fr)'}}>
             <View className={`${styles.stateTitle} ${styles.stateIcom}`} 
             style={{}}
             >
@@ -593,21 +590,21 @@ export function Home() {
             }}
             >{Strings.getLang('waterQuality')}</View>
 
-            {showCurrentTemp &&
+            {mainUiConfig.hotWaterTemp &&
             <View className={`${styles.stateTitle} ${styles.stateIcom}`}
             >{Strings.getLang('hotWaterTemperature')}</View>
             }
           </View>
             {(pid==="kaaz0cxdgvroa6qp" || pid==="oekfxto4k2yaglsd") &&
               <View className={styles.stateSection} 
-              style={{gridTemplateColumns: stateGridColumns, backgroundColor: configuration.brand === "MIZUDO" ? 'rgba(100,175,210,0.4)': mainUiConfig.themeColor}}>
+              style={{gridTemplateColumns: mainUiConfig.hotWaterTemp?'repeat(3, 1fr)':'repeat(2, 1fr)', backgroundColor: configuration.brand === "MIZUDO" ? 'rgba(100,175,210,0.4)': mainUiConfig.themeColor}}>
                 <View className={`${styles.stateValue} ${styles.stateIcom}`}
                 style={{color: '#ffffff'}} 
                 >{tdsOut} ppm</View>
                 {(waterQuality === 'good' && tdsOut<166)&&<View className={`${styles.stateValue} ${styles.stateIcom} ${styles.blueText}`}>{Strings.getLang('good')}</View>}
                 {(waterQuality === 'bad' || tdsOut>=166)&&<View className={`${styles.stateValue} ${styles.stateIcom} ${styles.redText}`}>{Strings.getLang('bad')}</View>}
                 
-                {showCurrentTemp &&
+                {mainUiConfig.hotWaterTemp &&
                 <View className={`${styles.stateValue} ${styles.stateIcom}`}
                 style={{color: 'red'}}
                 >{tempCurrent+' '+'℉'}</View>
@@ -617,14 +614,14 @@ export function Home() {
             }
             {!(pid==="kaaz0cxdgvroa6qp" || pid==="oekfxto4k2yaglsd") &&
               <View className={styles.stateSection} 
-              style={{gridTemplateColumns: stateGridColumns, backgroundColor: configuration.brand === "MIZUDO" ? 'rgba(100,175,210,0.4)': mainUiConfig.themeColor}}>
+              style={{gridTemplateColumns: mainUiConfig.hotWaterTemp?'repeat(3, 1fr)':'repeat(2, 1fr)', backgroundColor: configuration.brand === "MIZUDO" ? 'rgba(100,175,210,0.4)': mainUiConfig.themeColor}}>
                 <View className={`${styles.stateValue} ${styles.stateIcom}`}
                 style={{color: '#ffffff'}} 
                 >{tdsOut} ppm</View>
                 {waterQuality === 'good' &&<View className={`${styles.stateValue} ${styles.stateIcom} ${styles.blueText}`}>{Strings.getLang('good')}</View>}
                 {waterQuality === 'bad' &&<View className={`${styles.stateValue} ${styles.stateIcom} ${styles.redText}`}>{Strings.getLang('bad')}</View>}
                 
-                {showCurrentTemp &&
+                {mainUiConfig.hotWaterTemp &&
                 <View className={`${styles.stateValue} ${styles.stateIcom}`}
                 style={{color: 'red'}}
                 >{tempCurrent+' '+'℉'}</View>
