@@ -4,13 +4,14 @@ import { removeStorage } from '@ray-js/ray';
 export const FILTER_REMINDER_ADVANCE_DAYS = 15;
 
 /**
- * 剩余寿命百分比 ≤ 该值时，每次打开首页都提醒。
+ * 剩余寿命百分比 ≤ 该值时用「已到期」文案。
+ * 与 15 天窗口一样：每个面板会话最多弹一次，并且遵守下面的 24 小时冷却。
  * ro_filtertime / cbpa_filtertime 在首页按 0–100 的百分比展示（圆环按 /100 绘制，文案带 %）。
  * 剩余天数是另一组 DP（ro_filtertime_day / cbpa_filtertime_day），不参与这次判断。
  */
 export const FILTER_REMINDER_URGENT_PERCENT = 1;
 
-/** 提前提醒窗口内（尚未进入 ≤1%）的冷却：1 天。沿用原先「间隔大于冷却才再弹」的比较。 */
+/** 15 天窗口和 ≤1% 共用的冷却：1 天。沿用原先「间隔大于冷却才再弹」的比较。 */
 export const FILTER_REMINDER_COOLDOWN_MS = 1000 * 3600 * 24;
 
 export type FilterReminderMode = 'none' | 'daily' | 'every-open';
@@ -68,7 +69,9 @@ export function isFilterReminderUrgent(remaining: unknown): boolean {
 
 /**
  * 任一滤芯进入自己的提前提醒窗口就开始提醒。
- * ≤1%（含已到期 0）每次打开首页都弹；窗口内其余百分比每天一次。
+ * every-open：任一滤芯剩余 ≤1%（含 0），文案用到期稿。
+ * daily：只在 15 天窗口内，文案用临期稿。
+ * 两种模式弹出频率相同，见 shouldOpenFilterReminder / 会话标记。
  */
 export function resolveFilterReminderMode(
   roRemaining: unknown,
@@ -89,7 +92,7 @@ export function resolveFilterReminderMode(
 
 /**
  * every-open（任一滤芯剩余 ≤1%，含 0，以及一支到期、另一支只是临期）用到期文案。
- * daily（只在 15 天窗口内）用临期文案。不拼接两段正文。
+ * daily（只在 15 天窗口内）用临期文案。不拼接两段正文。频率不由这里决定。
  */
 export function filterReminderCopyKind(mode: FilterReminderMode): FilterReminderCopyKind | null {
   if (mode === 'every-open') {
@@ -102,24 +105,54 @@ export function filterReminderCopyKind(mode: FilterReminderMode): FilterReminder
 }
 
 /**
- * 每天一次的窗口是否已到。无记录或时间无效视为可以弹。
- * 与原先 7 天冷却相同，间隔必须大于冷却时间（刚好满 1 天仍算未到）。
+ * 15 天窗口和 ≤1% 是否已过冷却。无记录或时间无效视为可以弹。
+ * 间隔必须大于冷却时间（刚好满 1 天仍算未到）。
+ * 本函数不看会话标记；同一进程里是否已经弹过由 shouldOpenFilterReminderThisSession 决定。
  */
 export function shouldOpenFilterReminder(
   mode: FilterReminderMode,
   lastShownAtMs: number | null,
   nowMs: number
 ): boolean {
-  if (mode === 'every-open') {
-    return true;
-  }
-  if (mode !== 'daily') {
+  if (mode !== 'daily' && mode !== 'every-open') {
     return false;
   }
   if (lastShownAtMs === null || Number.isNaN(lastShownAtMs)) {
     return true;
   }
   return nowMs - lastShownAtMs > FILTER_REMINDER_COOLDOWN_MS;
+}
+
+/**
+ * 这次打开面板是否已经真正弹出过。
+ * 放在模块里：首页 onHide/onShow、滤芯页来回、组件重挂载都还在；
+ * 用户离开面板、小程序被卸载后再打开时模块会重新加载，标记自然清空。
+ */
+let filterReminderShownThisSession = false;
+
+export function hasFilterReminderBeenShownThisSession() {
+  return filterReminderShownThisSession;
+}
+
+export function markFilterReminderShownThisSession() {
+  filterReminderShownThisSession = true;
+}
+
+/** 寿命已经离开提醒窗口时清掉，让同一次打开面板里之后新的窗口还能再提醒一次。 */
+export function clearFilterReminderSession() {
+  filterReminderShownThisSession = false;
+}
+
+/** 会话里已经弹过则不再弹；否则与 shouldOpenFilterReminder 相同。 */
+export function shouldOpenFilterReminderThisSession(
+  mode: FilterReminderMode,
+  lastShownAtMs: number | null,
+  nowMs: number
+): boolean {
+  if (filterReminderShownThisSession) {
+    return false;
+  }
+  return shouldOpenFilterReminder(mode, lastShownAtMs, nowMs);
 }
 
 /** 任一滤芯寿命较上次上升，视为复位成功 */

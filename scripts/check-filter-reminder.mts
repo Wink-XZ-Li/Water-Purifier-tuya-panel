@@ -24,10 +24,14 @@ const {
   getFilterReminderStorageKey,
   hasFilterBeenReset,
   isFilterInReminderWindow,
+  clearFilterReminderSession,
   filterReminderCopyKind,
+  hasFilterReminderBeenShownThisSession,
+  markFilterReminderShownThisSession,
   resolveFilterReminderMode,
   shouldClearFilterReminderCooldown,
   shouldOpenFilterReminder,
+  shouldOpenFilterReminderThisSession,
 } = await import('../src/utils/filterReminder.ts');
 const strings = (await import('../src/i18n/strings.ts')).default;
 
@@ -98,8 +102,54 @@ assert.equal(shouldOpenFilterReminder('daily', now - 23 * 60 * 60 * 1000, now), 
 assert.equal(shouldOpenFilterReminder('daily', now - 2 * day, now), true);
 // 6 天前弹过：旧的 7 天冷却会拦住，现在必须再弹。
 assert.equal(shouldOpenFilterReminder('daily', now - 6 * day, now), true);
-assert.equal(shouldOpenFilterReminder('every-open', now - 1000, now), true);
-assert.equal(shouldOpenFilterReminder('every-open', now, now), true);
+// ≤1% uses the same 24h comparison as the 15-day window. Exactly 1 day still stays closed.
+assert.equal(shouldOpenFilterReminder('every-open', null, now), true);
+assert.equal(shouldOpenFilterReminder('every-open', Number.NaN, now), true);
+assert.equal(shouldOpenFilterReminder('every-open', now - 1000, now), false);
+assert.equal(shouldOpenFilterReminder('every-open', now, now), false);
+assert.equal(shouldOpenFilterReminder('every-open', now - day, now), false);
+assert.equal(shouldOpenFilterReminder('every-open', now - day + 1, now), false);
+assert.equal(shouldOpenFilterReminder('every-open', now - 23 * 60 * 60 * 1000, now), false);
+assert.equal(shouldOpenFilterReminder('every-open', now - day - 1, now), true);
+assert.equal(shouldOpenFilterReminder('every-open', now - 2 * day, now), true);
+
+// One panel session, whether urgent or in the 15-day window: the first open may show.
+// Home hide/show, returning from the filter page, and later DP updates must not show again.
+// A cooldown miss does not consume the session, so the next day can show once.
+function openIfThisSessionAllows(mode, lastShownAtMs) {
+  if (!shouldOpenFilterReminderThisSession(mode, lastShownAtMs, now)) {
+    return false;
+  }
+  markFilterReminderShownThisSession();
+  return true;
+}
+
+clearFilterReminderSession();
+assert.equal(hasFilterReminderBeenShownThisSession(), false);
+assert.equal(openIfThisSessionAllows('every-open', null), true, 'urgent first show');
+assert.equal(hasFilterReminderBeenShownThisSession(), true);
+assert.equal(openIfThisSessionAllows('every-open', null), false, 'dp update');
+assert.equal(openIfThisSessionAllows('every-open', now - 2 * day), false, 'home hide/show');
+assert.equal(openIfThisSessionAllows('daily', null), false, 'return from filter page');
+assert.equal(hasFilterReminderBeenShownThisSession(), true);
+
+clearFilterReminderSession();
+assert.equal(openIfThisSessionAllows('daily', null), true, '15-day window first show');
+assert.equal(openIfThisSessionAllows('daily', null), false, 'second home show');
+assert.equal(openIfThisSessionAllows('every-open', now - 2 * day), false, 'later urgent dp');
+
+clearFilterReminderSession();
+assert.equal(openIfThisSessionAllows('every-open', now - 1000), false, 'urgent still inside 24h');
+assert.equal(hasFilterReminderBeenShownThisSession(), false, 'cooldown miss does not consume the session');
+assert.equal(openIfThisSessionAllows('daily', now - day), false, 'exactly 1 day stays closed');
+assert.equal(hasFilterReminderBeenShownThisSession(), false);
+assert.equal(openIfThisSessionAllows('every-open', now - day - 1), true, 'next day urgent can show once');
+assert.equal(openIfThisSessionAllows('every-open', null), false, 'same new session does not show twice');
+
+markFilterReminderShownThisSession();
+clearFilterReminderSession();
+assert.equal(hasFilterReminderBeenShownThisSession(), false);
+assert.equal(openIfThisSessionAllows('daily', null), true, 'reset can allow a later window');
 
 assert.equal(shouldClearFilterReminderCooldown(100, 100, 360, 1080), true);
 assert.equal(shouldClearFilterReminderCooldown(5, 100, 360, 1080), false);
@@ -178,6 +228,8 @@ assert.equal(helper.includes('<= 10'), false);
 assert.equal(helper.includes('< 3'), false);
 assert.equal(helper.includes('* 7'), false);
 assert.ok(helper.includes('Math.ceil((FILTER_REMINDER_ADVANCE_DAYS / maxDays) * 100)'));
+assert.equal(/if \(mode === 'every-open'\) \{\s*return true;/.test(helper), false);
+assert.ok(helper.includes('filterReminderShownThisSession'));
 
 const home = fs.readFileSync(new URL('../src/pages/home/index.tsx', import.meta.url), 'utf8');
 assert.equal(home.includes('<= 10'), false);
@@ -185,14 +237,40 @@ assert.equal(home.includes('<=10'), false);
 assert.equal(home.includes('< 3'), false);
 assert.ok(home.includes('resolveFilterReminderMode('));
 assert.ok(home.includes('isFilterInReminderWindow('));
-assert.ok(home.includes('shouldOpenFilterReminder('));
+assert.ok(home.includes('shouldOpenFilterReminderThisSession(reminderMode,'));
+assert.equal(home.includes('shouldOpenFilterReminder('), false);
+assert.ok(home.includes('markFilterReminderShownThisSession()'));
+assert.ok(home.includes('hasFilterReminderBeenShownThisSession()'));
+assert.equal(home.includes("if (reminderMode === 'every-open')"), false);
+assert.equal(home.includes('每次打开首页都弹'), false);
 assert.ok(home.includes('ro_config.maxDays'));
 assert.ok(home.includes('pcf_config.maxDays'));
+
+const onHideStart = home.indexOf("usePageEvent('onHide'");
+const onHideEnd = home.indexOf('useEffect', onHideStart);
+assert.ok(onHideStart > 0 && onHideEnd > onHideStart);
+const onHideBlock = home.slice(onHideStart, onHideEnd);
+assert.equal(onHideBlock.includes('clearFilterReminderSession'), false);
+assert.equal(onHideBlock.includes('markFilterReminderShownThisSession'), false);
+assert.equal(onHideBlock.includes('filterReminderShownThisSession'), false);
+assert.ok(onHideBlock.includes('tryOpenFilterReminder') === false);
+assert.ok(home.includes("usePageEvent('onShow'") && home.includes('tryOpenFilterReminder();'));
+assert.ok(home.includes('roFiltertime, pcfFiltertime, filterDeviceId, tryOpenFilterReminder'));
+
+const markAt = home.indexOf('markFilterReminderShownThisSession()');
+const filterPopupAt = home.indexOf('popup.open({');
+assert.ok(markAt > 0 && filterPopupAt > markAt);
+const resetAt = home.indexOf('hasFilterBeenReset(');
+const sessionClearAt = home.indexOf('clearFilterReminderSession(');
+assert.ok(resetAt > 0 && sessionClearAt > resetAt && sessionClearAt - resetAt < 900);
+assert.ok(home.includes('clearFilterReminderCooldown(filterDeviceId)'));
 
 const filterPage = fs.readFileSync(new URL('../src/pages/home/filter/index.tsx', import.meta.url), 'utf8');
 assert.ok(filterPage.includes('ro_config.maxDays'));
 assert.ok(filterPage.includes('pcf_config.maxDays'));
 assert.ok(filterPage.includes('shouldClearFilterReminderCooldown'));
+assert.ok(filterPage.includes('clearFilterReminderCooldown'));
+assert.ok(filterPage.includes('clearFilterReminderSession('));
 
 const stringsFile = fs.readFileSync(new URL('../src/i18n/strings.ts', import.meta.url), 'utf8');
 assert.equal(stringsFile.includes('≤10%'), false);

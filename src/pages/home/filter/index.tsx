@@ -14,6 +14,7 @@ import ActionSheet from '@ray-js/components-ty-actionsheet';
 import Strings from '@/i18n';
 import {
   clearFilterReminderCooldown,
+  clearFilterReminderSession,
   hasFilterBeenReset,
   shouldClearFilterReminderCooldown,
 } from '@/utils/filterReminder';
@@ -117,20 +118,23 @@ export function FilterManage(props) {
   console.log('pcf', pcf_config);
   console.log('ro', ro_config);
 
-  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录，以便重新计
+  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录，以便重新计。
+  // 离开提醒窗口才清会话标记。仍在窗口内时不能因为打开本页就再弹一次。
   useEffect(() => {
     const id = devInfo.devId;
     const prev = prevFilterTimesRef.current;
-    if (
-      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
-      shouldClearFilterReminderCooldown(
-        roFiltertime,
-        pcfFiltertime,
-        ro_config.maxDays,
-        pcf_config.maxDays
-      )
-    ) {
+    const lifeIncreased = hasFilterBeenReset(prev, roFiltertime, pcfFiltertime);
+    const leftReminderWindow = shouldClearFilterReminderCooldown(
+      roFiltertime,
+      pcfFiltertime,
+      ro_config.maxDays,
+      pcf_config.maxDays
+    );
+    if (lifeIncreased || leftReminderWindow) {
       clearFilterReminderCooldown(id);
+    }
+    if (leftReminderWindow) {
+      clearFilterReminderSession();
     }
     if (typeof roFiltertime === 'number') {
       prev.ro = roFiltertime;
