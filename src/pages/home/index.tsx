@@ -11,6 +11,7 @@ import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
 import { clearFilterReminderCooldown, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
+import { activeHeatLevelKey, heatLevelDp, heatLevelOptions, resolveHeatLevelMode, selectedHeatLevelIndex } from '@/utils/heatLevel';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -52,22 +53,6 @@ export function Arrow() {
     <path fill='black' fill-rule='nonzero' d="M5.04 4.44l-4.56 -4.44 -0.47 0.48 4.37 4.24 -4.37 4.24 0.47 0.49 4.57 -4.45c0.02,-0.02 0.05,-0.05 0.06,-0.07 0.11,-0.18 0.07,-0.34 -0.07,-0.49z"/>
   </Svg>)
 }
-
-const heatLevels4 = [
-  { text: "113℉", value: '1' },
-  { text: "167℉", value: '2' },
-  { text: "185℉", value: '3' },
-  { text: "203℉", value: '4' },
-];
-
-var heatLevels6 = [
-  { text: "113℉", value: '1' },
-  { text: "131℉", value: '2' },
-  { text: "149℉", value: '3' },
-  { text: "167℉", value: '4' },
-  { text: "185℉", value: '5' },
-  { text: "203℉", value: '6' },
-];
 
 const cupSizes = [
   { text: "8 oz", value: '8oz' },
@@ -146,6 +131,8 @@ export function Home() {
   const heat = dpState['heat'];
   const heatingState = dpState['heating_state'];
   const heatLevel = dpState['level'];
+  const heatLevel2 = dpState['level2'];
+  const tempLevelDp = dpState['temp_level_dp'];
 
   // 获取产品配置
   const configuration = productConfig[pid]
@@ -165,6 +152,17 @@ export function Home() {
 
   // 计算属性
   const disableHeat =  (fault !== 0)
+
+  // DP151 picks DP105 (6 gears) or DP110 (7 gears, first gear is 77℉).
+  // 4-level products ignore DP151 and stay on DP105.
+  const heatMode = resolveHeatLevelMode({
+    heatingTemp4: mainUiConfig.heatingTemp4,
+    heatingTemp6: mainUiConfig.heatingTemp6,
+    tempLevelDp,
+  });
+  const heatOptions = heatMode ? heatLevelOptions(heatMode) : [];
+  const heatDp = heatMode ? heatLevelDp(heatMode) : null;
+  const activeHeatKey = heatMode ? activeHeatLevelKey(heatMode, heatLevel, heatLevel2) : undefined;
 
 
   const roColor = roFiltertime>5?mainUiConfig.themeColor:'red'
@@ -485,54 +483,30 @@ export function Home() {
   } 
 
   function myOpenTimerPage() {
-    const temp4 = {
-      dpName: Strings.getLang('hotWaterTemperature'),
-      dpId: 105,
-      rangeKeys: ['1', '2', '3', '4'],
-      selected: ['1', '2', '3', '4'].findIndex(item=>item===heatLevel),
-      rangeValues: ["113℉", "167℉", "185℉", "203℉"]
+    if (!heatMode || !heatDp) {
+      return;
     }
-
-    const temp6 = {
-      dpName: Strings.getLang('hotWaterTemperature'),
-      dpId: 105,
-      rangeKeys: ['1', '2', '3', '4', '5', '6'],
-      selected: ['1', '2', '3', '4', '5', '6'].findIndex(item=>item===heatLevel),
-      rangeValues: ["113℉", "131℉", "149℉", "167℉", "185℉", "203℉"]
-    }
-    
-    if (mainUiConfig.heatingTemp4) {
-      openTimerPage({
-        deviceId,
-        category: 'timer',
-        data: [
-          {
-            dpName: Strings.getLang('heating'),
-            dpId: 103,
-            rangeKeys: [true, false],
-            selected: heat?0:1,
-            rangeValues: [Strings.getLang('on'), Strings.getLang('off')]
-          },
-          temp4
-        ]
-      })
-    } else if (mainUiConfig.heatingTemp6) {
-      openTimerPage({
-        deviceId,
-        category: 'timer',
-        data: [
-          {
-            dpName: Strings.getLang('heating'),
-            dpId: 103,
-            rangeKeys: [true, false],
-            selected: heat?0:1,
-            rangeValues: [Strings.getLang('on'), Strings.getLang('off')]
-          },
-          temp6
-        ]
-      })
-    }
-    
+    const rangeKeys = heatOptions.map(item => item.value);
+    openTimerPage({
+      deviceId,
+      category: 'timer',
+      data: [
+        {
+          dpName: Strings.getLang('heating'),
+          dpId: 103,
+          rangeKeys: [true, false],
+          selected: heat?0:1,
+          rangeValues: [Strings.getLang('on'), Strings.getLang('off')]
+        },
+        {
+          dpName: Strings.getLang('hotWaterTemperature'),
+          dpId: heatDp.id,
+          rangeKeys,
+          selected: selectedHeatLevelIndex(heatMode, heatLevel, heatLevel2),
+          rangeValues: heatOptions.map(item => item.text)
+        }
+      ]
+    })
   }
 
   /// 此model用于获取图片与名称
@@ -793,34 +767,38 @@ export function Home() {
           <Divider/>
 
           {/* 调温 */}
-          {(mainUiConfig.heatingTemp4 || mainUiConfig.heatingTemp6) && 
-          <View style={{width: '100%', height: '100rpx', display: 'flex', alignItems: 'center', justifyContent: 'center',}}>
+          {(mainUiConfig.heatingTemp4 || mainUiConfig.heatingTemp6) && heatDp &&
+          <View style={{width: '100%', height: heatMode === 7 ? '112rpx' : '100rpx', display: 'flex', alignItems: 'center', justifyContent: 'center',}}>
             <View style={{
-              width: '90%', 
+              width: heatMode === 7 ? '96%' : '90%', 
               position: 'absolute',
-              // 出水中，禁止操作
+              // 出水中，禁止操作。7 档同样锁定当前档位 DP（level 或 level2）。
               pointerEvents: disableEditFaucetProp?'none':"auto"
             }}>
               <Tabs.SegmentedPicker
+              // Remount when the gear count changes. The tab bar measures segment
+              // width once; a 7-gear measurement leaves the pill misaligned on 6 gears.
+              key={heatMode}
               disableMoveControls={disableHeat}
-              className={styles.tab}
+              className={`${styles.tab}${heatMode === 7 ? ` ${styles.heatTabs7}` : ''}`}
               // height='20px'
               tabBarStyle={{backgroundColor: '#fff',}}
-              tabTextStyle={{fontSize: 'small'}}
-              tabActiveTextStyle={{color: '#fff'}}
+              tabTextStyle={{fontSize: heatMode === 7 ? '22rpx' : 'small'}}
+              tabActiveTextStyle={heatMode === 7 ? {color: '#fff', fontSize: '22rpx'} : {color: '#fff'}}
               tabDefaultColor={'#fff'}
-              activeKey={heatLevel}
+              activeKey={activeHeatKey}
               tabBarUnderlineStyle={{ backgroundColor: disableEditFaucetProp?mainUiConfig.themeColorOp:mainUiConfig.themeColor, borderRadius: '16px'}}
               onChange={(activekey) => {
-                actions['level'].set(activekey);
+                // 只写当前档位 DP。第一档（level2 "1" / 77℉）不联动关闭加热开关。
+                actions[heatDp.code].set(activekey);
               }}
               >
-                {(mainUiConfig.heatingTemp4 ? heatLevels4 : heatLevels6).map(({ text, value }) => (
-                  <Tabs.TabPanel tab={text} tabKey={value}/>))
+                {heatOptions.map(option => (
+                  <Tabs.TabPanel tab={option.text} tabKey={option.value}/>))
                 }
               </Tabs.SegmentedPicker>
             </View>
-            <View className={styles.tabBorder} style={{borderColor: disableEditFaucetProp?mainUiConfig.themeColorOp:mainUiConfig.themeColor, }}/>
+            <View className={styles.tabBorder} style={{borderColor: disableEditFaucetProp?mainUiConfig.themeColorOp:mainUiConfig.themeColor, width: heatMode === 7 ? '92%' : undefined}}/>
           </View>
           }
 
