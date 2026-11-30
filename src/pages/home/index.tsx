@@ -10,7 +10,7 @@ import { FilterType } from './filter';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
-import { clearFilterReminderCooldown, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
+import { clearFilterReminderCooldown, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
 import Tabs from '@ray-js/components-ty-tabs';
 
 /**
@@ -80,12 +80,6 @@ const flushType = {
   normal_flushing:"Regular Flushing",
   filter_flushing:"Reset Flushing"
 }
-
-const formatTemplate = (template: string, values: Record<string, string>) =>
-  Object.keys(values).reduce(
-    (result, key) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), values[key]),
-    template
-  );
 
 export function Home() {
   const dpSchema = useDpSchema();
@@ -289,47 +283,12 @@ export function Home() {
   const popupFilterInfo = useMemo(() => ActionSheet.createPopup(), []);
   const makeErrorCodeTitle = (code: string) => `${Strings.getLang('errorCodePrefix')}${code}`;
 
-  const getFilterReminderMessage = () => {
-    const filterJoiner = ` ${Strings.getLang('andWord')} `;
-    const expiringFilters: string[] = [];
-    const expiredFilters: string[] = [];
-    if (pcfFiltertime === 0) {
-      expiredFilters.push('PCF');
-    } else if (isFilterInReminderWindow(pcfFiltertime, pcf_config.maxDays)) {
-      expiringFilters.push('PCF');
-    }
-    if (roFiltertime === 0) {
-      expiredFilters.push('RO');
-    } else if (isFilterInReminderWindow(roFiltertime, ro_config.maxDays)) {
-      expiringFilters.push('RO');
-    }
-    const messages: string[] = [];
-    if (expiredFilters.length > 0) {
-      const key = expiredFilters.length > 1 ? 'filterExpiredPlural' : 'filterExpiredSingle';
-      messages.push(
-        formatTemplate(Strings.getLang(key), {
-          filters: expiredFilters.join(filterJoiner),
-        })
-      );
-    }
-    if (expiringFilters.length > 0) {
-      messages.push(
-        formatTemplate(Strings.getLang('filterRemainingHint'), {
-          filters: expiringFilters.join(filterJoiner),
-        })
-      );
-    }
-    messages.push(Strings.getLang('replaceNowForOptimalPerformance'));
-    return messages.join(' ');
-  };
-
   const reminderCtxRef = useRef({
     filterDeviceId,
     roFiltertime,
     pcfFiltertime,
     ro_config,
     pcf_config,
-    getFilterReminderMessage,
     popupFilterInfo,
   });
   reminderCtxRef.current = {
@@ -338,7 +297,6 @@ export function Home() {
     pcfFiltertime,
     ro_config,
     pcf_config,
-    getFilterReminderMessage,
     popupFilterInfo,
   };
 
@@ -356,7 +314,8 @@ export function Home() {
       ctx.ro_config && ctx.ro_config.maxDays,
       ctx.pcf_config && ctx.pcf_config.maxDays
     );
-    if (reminderMode === 'none') {
+    const copyKind = filterReminderCopyKind(reminderMode);
+    if (reminderMode === 'none' || !copyKind) {
       return;
     }
     if (filterReminderPendingRef.current) {
@@ -373,10 +332,11 @@ export function Home() {
         popupFilterInfo: popup,
         ro_config: roConfig,
         pcf_config: pcfConfig,
-        getFilterReminderMessage: getMessage,
       } = reminderCtxRef.current;
+      const titleKey = copyKind === 'due' ? 'filterDueTitle' : 'filterReminderTitle';
+      const bodyKey = copyKind === 'due' ? 'filterDueBody' : 'filterReminderBody';
       popup.open({
-        header: `🔔 ${Strings.getLang('filterAlertHeader')}`,
+        header: Strings.getLang(titleKey),
         headerStyle: {textAlign: 'center', whiteSpace: 'nowrap'},
         okText: Strings.getLang('buyNow'),
         cancelText: Strings.getLang('confirm'),
@@ -410,7 +370,7 @@ export function Home() {
         },
         content: (
           <View style={{ padding: 16 , alignItems: 'flex-start', flexDirection: 'column', display: 'flex'}}>
-            <Text className={styles.infoSectionTitle}>{getMessage()}</Text>
+            <Text className={styles.infoSectionTitle}>{Strings.getLang(bodyKey)}</Text>
           </View>
           )
       })

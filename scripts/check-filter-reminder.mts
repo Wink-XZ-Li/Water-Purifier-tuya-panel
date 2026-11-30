@@ -24,10 +24,12 @@ const {
   getFilterReminderStorageKey,
   hasFilterBeenReset,
   isFilterInReminderWindow,
+  filterReminderCopyKind,
   resolveFilterReminderMode,
   shouldClearFilterReminderCooldown,
   shouldOpenFilterReminder,
 } = await import('../src/utils/filterReminder.ts');
+const strings = (await import('../src/i18n/strings.ts')).default;
 
 const EXPECTED_START_PERCENT = {
   360: 5,
@@ -192,9 +194,76 @@ assert.ok(filterPage.includes('ro_config.maxDays'));
 assert.ok(filterPage.includes('pcf_config.maxDays'));
 assert.ok(filterPage.includes('shouldClearFilterReminderCooldown'));
 
-const strings = fs.readFileSync(new URL('../src/i18n/strings.ts', import.meta.url), 'utf8');
-assert.equal(strings.includes('≤10%'), false);
-assert.equal(strings.includes('<=10%'), false);
+const stringsFile = fs.readFileSync(new URL('../src/i18n/strings.ts', import.meta.url), 'utf8');
+assert.equal(stringsFile.includes('≤10%'), false);
+assert.equal(stringsFile.includes('<=10%'), false);
+
+const FILTER_POPUP_COPY = {
+  en: {
+    filterReminderTitle: 'Filter Life Reminder',
+    filterReminderBody:
+      'Your filter is nearing the end of its service life. Consider ordering replacements soon.',
+    filterDueTitle: 'Filter Replacement Due',
+    filterDueBody:
+      'Your filter has reached the end of its service life. Replace the filter and reset the unit. The app will update its status automatically.',
+  },
+  ru: {
+    filterReminderTitle: 'Напоминание о сроке службы фильтра',
+    filterReminderBody:
+      'Срок службы вашего фильтра подходит к концу. Рекомендуем заранее заказать сменный фильтр.',
+    filterDueTitle: 'Требуется замена фильтра',
+    filterDueBody:
+      'Срок службы вашего фильтра истёк. Замените фильтр и сбросьте индикатор ресурса на устройстве. Приложение автоматически обновит его статус.',
+  },
+  zh: {
+    filterReminderTitle: '滤芯即将到期',
+    filterReminderBody: '您的滤芯即将到达使用寿命，建议尽快订购更换滤芯。',
+    filterDueTitle: '滤芯已到期',
+    filterDueBody:
+      '您的滤芯已到达使用寿命。请更换滤芯，并在设备上复位寿命指示，应用会自动更新状态。',
+  },
+};
+
+for (const locale of ['en', 'ru', 'zh']) {
+  for (const [key, value] of Object.entries(FILTER_POPUP_COPY[locale])) {
+    assert.equal(strings[locale][key], value, `${locale}.${key}`);
+    assert.equal(/\bRO\b|\bPCF\b/.test(value), false, `${locale}.${key} names a cartridge`);
+  }
+  assert.equal(strings[locale].filterLifeEnded.length > 0, true, `${locale} filter status line`);
+  for (const removed of [
+    'filterAlertHeader',
+    'filterExpiredSingle',
+    'filterExpiredPlural',
+    'filterRemainingHint',
+    'replaceNowForOptimalPerformance',
+    'andWord',
+  ]) {
+    assert.equal(Object.prototype.hasOwnProperty.call(strings[locale], removed), false, removed);
+  }
+}
+
+assert.equal(filterReminderCopyKind('every-open'), 'due');
+assert.equal(filterReminderCopyKind('daily'), 'reminder');
+assert.equal(filterReminderCopyKind('none'), null);
+// One cartridge at ≤1% and the other only in the 15-day window: Due copy only.
+assert.equal(resolveFilterReminderMode(0, 5, 1080, 360), 'every-open');
+assert.equal(filterReminderCopyKind(resolveFilterReminderMode(0, 5, 1080, 360)), 'due');
+assert.equal(filterReminderCopyKind(resolveFilterReminderMode(1, 4, 730, 360)), 'due');
+assert.equal(filterReminderCopyKind(resolveFilterReminderMode(3, 100, 730, 360)), 'reminder');
+assert.equal(filterReminderCopyKind(resolveFilterReminderMode(2, 5, 1080, 360)), 'reminder');
+assert.equal(filterReminderCopyKind(resolveFilterReminderMode(80, 80, 360, 1080)), null);
+
+assert.equal(home.includes('🔔'), false);
+assert.equal(home.includes('filterAlertHeader'), false);
+assert.equal(home.includes('getFilterReminderMessage'), false);
+assert.equal(home.includes('filterExpired'), false);
+assert.equal(home.includes('filterRemainingHint'), false);
+assert.equal(home.includes('replaceNowForOptimalPerformance'), false);
+assert.ok(home.includes('filterReminderCopyKind(reminderMode)'));
+assert.ok(home.includes("copyKind === 'due' ? 'filterDueTitle' : 'filterReminderTitle'"));
+assert.ok(home.includes("copyKind === 'due' ? 'filterDueBody' : 'filterReminderBody'"));
+assert.ok(home.includes("Strings.getLang('buyNow')"));
+assert.ok(home.includes("Strings.getLang('confirm')"));
 
 const lines = ['maxDays → start percent (remaining days at that percent):'];
 for (const [daysText, percent] of Object.entries(EXPECTED_START_PERCENT)) {

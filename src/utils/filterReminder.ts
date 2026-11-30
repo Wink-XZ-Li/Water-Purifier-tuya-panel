@@ -15,6 +15,9 @@ export const FILTER_REMINDER_COOLDOWN_MS = 1000 * 3600 * 24;
 
 export type FilterReminderMode = 'none' | 'daily' | 'every-open';
 
+/** 首页弹窗文案：≤1% 用到期稿，仅处于 15 天窗口用临期稿。两者不同时展示。 */
+export type FilterReminderCopyKind = 'due' | 'reminder';
+
 export function getFilterReminderStorageKey(deviceId: string) {
   return `popFilterDate_${deviceId}`;
 }
@@ -82,6 +85,20 @@ export function resolveFilterReminderMode(
     return 'every-open';
   }
   return 'daily';
+}
+
+/**
+ * every-open（任一滤芯剩余 ≤1%，含 0，以及一支到期、另一支只是临期）用到期文案。
+ * daily（只在 15 天窗口内）用临期文案。不拼接两段正文。
+ */
+export function filterReminderCopyKind(mode: FilterReminderMode): FilterReminderCopyKind | null {
+  if (mode === 'every-open') {
+    return 'due';
+  }
+  if (mode === 'daily') {
+    return 'reminder';
+  }
+  return null;
 }
 
 /**
