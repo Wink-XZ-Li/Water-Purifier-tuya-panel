@@ -10,7 +10,7 @@ import { FilterType } from './filter';
 import ActionSheet from '@ray-js/components-ty-actionsheet';
 import productConfig from '../../configuration/productConfig.json';
 import filterConfig from '../../configuration/filterConfig.json';
-import { clearFilterReminderCooldown, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, isFilterInReminderWindow, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminder } from '@/utils/filterReminder';
+import { clearFilterReminderCooldown, clearFilterReminderSession, filterReminderCopyKind, getFilterReminderStorageKey, hasFilterBeenReset, hasFilterReminderBeenShownThisSession, isFilterInReminderWindow, markFilterReminderShownThisSession, resolveFilterReminderMode, shouldClearFilterReminderCooldown, shouldOpenFilterReminderThisSession } from '@/utils/filterReminder';
 import { activeHeatLevelKey, heatLevelDp, heatLevelOptions, resolveHeatLevelMode, selectedHeatLevelIndex } from '@/utils/heatLevel';
 import Tabs from '@ray-js/components-ty-tabs';
 
@@ -306,6 +306,9 @@ export function Home() {
     if (!id) {
       return;
     }
+    if (hasFilterReminderBeenShownThisSession()) {
+      return;
+    }
     const reminderMode = resolveFilterReminderMode(
       currentRo,
       currentPcf,
@@ -322,10 +325,15 @@ export function Home() {
     filterReminderPendingRef.current = true;
 
     const openPopup = () => {
-      if (!pageVisibleRef.current) {
+      if (!pageVisibleRef.current || hasFilterReminderBeenShownThisSession()) {
         filterReminderPendingRef.current = false;
         return;
       }
+      markFilterReminderShownThisSession();
+      setStorage({
+        key: getFilterReminderStorageKey(id),
+        data: JSON.stringify({ date: new Date().toISOString() }),
+      });
       const {
         popupFilterInfo: popup,
         ro_config: roConfig,
@@ -374,20 +382,6 @@ export function Home() {
       })
     };
 
-    // 剩余寿命 ≤1%（含已到期 0）跳过冷却，每次打开首页都弹
-    if (reminderMode === 'every-open') {
-      openPopup();
-      return;
-    }
-
-    const writeAndOpen = () => {
-      setStorage({
-        key: getFilterReminderStorageKey(id),
-        data: JSON.stringify({ date: new Date().toISOString() }),
-      });
-      openPopup();
-    };
-
     getStorage({
       key: getFilterReminderStorageKey(id),
       success: (res) => {
@@ -399,17 +393,17 @@ export function Home() {
           try {
             const lastPopTime = JSON.parse(res.data).date;
             const lastPopMs = new Date(lastPopTime).getTime();
-            // 提前提醒窗口内每天一次；无记录、解析失败或距上次超过 1 天则写入并弹出
-            if (shouldOpenFilterReminder('daily', lastPopTime ? lastPopMs : null, Date.now())) {
-              writeAndOpen();
+            // ≤1% 和 15 天窗口都要过 24 小时冷却；无记录、解析失败或距上次超过 1 天才弹
+            if (shouldOpenFilterReminderThisSession(reminderMode, lastPopTime ? lastPopMs : null, Date.now())) {
+              openPopup();
             } else {
               filterReminderPendingRef.current = false;
             }
           } catch (e) {
-            writeAndOpen();
+            openPopup();
           }
         } else {
-          writeAndOpen();
+          openPopup();
         }
       },
       fail: () => {
@@ -417,7 +411,7 @@ export function Home() {
           filterReminderPendingRef.current = false;
           return;
         }
-        writeAndOpen();
+        openPopup();
       },
     });
   }, []);
@@ -429,6 +423,7 @@ export function Home() {
 
   usePageEvent('onHide', () => {
     pageVisibleRef.current = false;
+    // 只放弃还没弹出的请求。会话标记在模块里，离开首页不能清。
     filterReminderPendingRef.current = false;
   });
 
@@ -436,20 +431,23 @@ export function Home() {
     tryOpenFilterReminder();
   }, [roFiltertime, pcfFiltertime, filterDeviceId, tryOpenFilterReminder]);
 
-  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录
+  // RO 或 PCF 任一复位成功（寿命回升）后，清掉该设备的冷却记录。
+  // 寿命已经离开提醒窗口时，同时清掉本会话标记，之后新的窗口还能再提醒一次。
   useEffect(() => {
     const prev = prevFilterTimesRef.current;
-    if (
-      hasFilterBeenReset(prev, roFiltertime, pcfFiltertime) ||
-      shouldClearFilterReminderCooldown(
-        roFiltertime,
-        pcfFiltertime,
-        ro_config.maxDays,
-        pcf_config.maxDays
-      )
-    ) {
+    const lifeIncreased = hasFilterBeenReset(prev, roFiltertime, pcfFiltertime);
+    const leftReminderWindow = shouldClearFilterReminderCooldown(
+      roFiltertime,
+      pcfFiltertime,
+      ro_config.maxDays,
+      pcf_config.maxDays
+    );
+    if (lifeIncreased || leftReminderWindow) {
       clearFilterReminderCooldown(filterDeviceId);
       filterReminderPendingRef.current = false;
+    }
+    if (leftReminderWindow) {
+      clearFilterReminderSession();
     }
     if (typeof roFiltertime === 'number') {
       prev.ro = roFiltertime;
