@@ -187,7 +187,11 @@ export function Home() {
           content = Strings.getLang('errorE8Desc')
         } else if (binaryFault[1]==='1') {
           title = makeErrorCodeTitle('E15')
-          content = Strings.getLang('errorE15Desc')
+          // PureEssence (z0xsaptrkwdyjy9i, 600/800/1000) times out after 1 hour.
+          // Every other product in this E8/E15 group stays at 2 hours.
+          content = pid === 'z0xsaptrkwdyjy9i'
+            ? Strings.getLang('errorE15Desc1h')
+            : Strings.getLang('errorE15Desc')
         }
       }
       else if (pid === 'ptrtzvzn3e7u8ijm') { 

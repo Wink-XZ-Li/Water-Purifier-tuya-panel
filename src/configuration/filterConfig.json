@@ -140,7 +140,7 @@
         "resetGuide": "Press and hold the RO button for 3 seconds to reset the filter lifetime."
     },
     "ERP007A0N": {
-        "name": "All-in-One",
+        "name": "RO",
         "models": ["EWP600A0W"],
         "amazon": "https://www.amazon.com/dp/B0FSL1HT2C",
         "fogatti": "https://electrolux-water.com/products/electrolux-pureessence-pcf-mnr-mineralization-filter?variant=48734796480612",
