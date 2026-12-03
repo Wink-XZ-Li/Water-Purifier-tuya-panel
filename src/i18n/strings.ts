@@ -77,6 +77,7 @@ export default {
     errorCodePrefix: 'Error Code : ',
     errorE8Desc: 'Faucet and water purifier communication failure. Please check the connection.',
     errorE15Desc: 'System overrun protection activated after 2 hours of continuous operation.',
+    errorE15Desc1h: 'System overrun protection activated after 1 hour of continuous operation.',
     errorGeneralDesc:
       'System malfunction. Unplug the system and wait for one minute. Then reconnect the power and check if it can resume normal operation. If the system still displays the error code, please contact us.',
     errorHeatLongDesc:
@@ -161,6 +162,7 @@ export default {
     errorCodePrefix: 'Код ошибки : ',
     errorE8Desc: 'Сбой связи между краном и фильтром для воды. Пожалуйста, проверьте соединение.',
     errorE15Desc: 'Сработала защита от переполнения системы после 2 часов непрерывной работы.',
+    errorE15Desc1h: 'Сработала защита от переполнения системы после 1 часа непрерывной работы.',
     errorGeneralDesc:
       'Системная ошибка. Отключите систему от сети и подождите одну минуту. Затем снова включите питание и проверьте, возобновилась ли нормальная работа. Если система по-прежнему показывает код ошибки, пожалуйста, свяжитесь с нами.',
     errorHeatLongDesc:
@@ -240,6 +242,7 @@ export default {
     errorCodePrefix: '错误代码：',
     errorE8Desc: '水龙头与净水器通信失败，请检查连接。',
     errorE15Desc: '系统连续运行 2 小时触发超时保护。',
+    errorE15Desc1h: '系统连续运行 1 小时触发超时保护。',
     errorGeneralDesc:
       '系统异常。请断电 1 分钟后重新上电并观察是否恢复。若仍显示错误码，请联系客服。',
     errorHeatLongDesc:
